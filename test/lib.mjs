@@ -96,9 +96,45 @@ export async function waitForTheme(page, theme) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-export async function setColorScheme(page, scheme) {
-  await page.emulateMedia({ colorScheme: scheme });
-  await page.waitForTimeout(250);
+// "light" / "dark": Zulip on "automatic", the OS preference emulated.
+// "zulip-light" / "zulip-dark": the theme picked in Zulip's own settings,
+// with the OS set to the opposite, which takes Zulip's other CSS path.
+const ZULIP_SCHEME = { automatic: 1, dark: 2, light: 3 };
+export async function setColorScheme(page, mode) {
+  const pinned = mode.startsWith("zulip-") ? mode.slice(6) : null;
+  const os = pinned ? (pinned === "dark" ? "light" : "dark") : mode;
+  await page.emulateMedia({ colorScheme: os });
+  const value = ZULIP_SCHEME[pinned || "automatic"];
+  await page.evaluate(async (v) => {
+    const body = new URLSearchParams({ color_scheme: String(v) });
+    const res = await fetch("/json/settings", { method: "PATCH", body, headers: { "X-CSRFToken": document.querySelector("input[name=csrfmiddlewaretoken]")?.value || "" } });
+    if (!res.ok) throw new Error(`color_scheme: ${res.status} ${await res.text()}`);
+  }, value);
+  const cls = pinned === "dark" ? "dark-theme" : pinned === "light" ? null : "color-scheme-automatic";
+  await page.waitForFunction(
+    ([c, p]) => {
+      const list = document.documentElement.classList;
+      if (c) return list.contains(c);
+      return !list.contains("dark-theme") && !list.contains("color-scheme-automatic");
+    },
+    [cls, pinned],
+    { timeout: 10000 },
+  );
+  await page.waitForTimeout(400);
+}
+
+// Changes the logged-in user's Zulip settings, then reloads so the app
+// picks them up (language needs a reload).
+export async function setZulipSettings(page, settings) {
+  await page.evaluate(async (s) => {
+    const body = new URLSearchParams(Object.entries(s).map(([k, v]) => [k, String(v)]));
+    const csrf = document.querySelector("input[name=csrfmiddlewaretoken]")?.value || "";
+    const res = await fetch("/json/settings", { method: "PATCH", body, headers: { "X-CSRFToken": csrf } });
+    if (!res.ok) throw new Error(`settings: ${res.status} ${await res.text()}`);
+  }, settings);
+  await page.reload();
+  await page.waitForSelector("#navbar-fixed-container", { timeout: 60000 });
+  await dismissOnboarding(page);
 }
 
 export function outDir(name) {
