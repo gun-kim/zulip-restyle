@@ -38,7 +38,8 @@ redis-cli -a redispass ping >/dev/null 2>&1 ||
     redis-server --daemonize yes --requirepass redispass --bind 127.0.0.1 --dir /tmp --save ""
 pgrep -x memcached >/dev/null || memcached -d -u memcache -l 127.0.0.1 -p 11211 -m 128
 if ! rabbitmqctl -q status >/dev/null 2>&1; then
-    (cd /tmp && rabbitmq-server >/tmp/rabbitmq.log 2>&1 &)
+    # Fully detached, so this script (and a pipe reading it) can finish.
+    (cd /tmp && setsid rabbitmq-server </dev/null >/tmp/rabbitmq.log 2>&1 &)
     for _ in $(seq 60); do rabbitmqctl -q status >/dev/null 2>&1 && break; sleep 2; done
 fi
 rabbitmqctl -q list_users | grep -q '^zulip' || {

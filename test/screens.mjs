@@ -105,5 +105,39 @@ export function screens() {
     { id: "settings-preferences", open: (p) => go(p, "#settings/preferences", "#settings_page") },
     { id: "org-settings", open: (p) => go(p, "#organization/organization-profile", "#settings_page") },
     { id: "channel-settings", open: (p) => go(p, "#channels/subscribed", "#add_new_subscription") },
+    {
+      // Both sidebars collapsed by the user (wide screens only).
+      id: "sidebars-hidden",
+      widths: (w) => w >= 1200,
+      open: async (p) => {
+        await channel(p, "작전과");
+        await p.click(".left-sidebar-toggle-button");
+        await p.click("#userlist-toggle-button");
+        await p.waitForFunction(() => document.body.matches(".hide-left-sidebar.hide-right-sidebar"));
+        await p.waitForTimeout(500);
+      },
+      close: async (p) => {
+        await p.click(".left-sidebar-toggle-button");
+        await p.click("#userlist-toggle-button");
+        await p.waitForFunction(() => !document.body.matches(".hide-left-sidebar, .hide-right-sidebar"));
+      },
+    },
+    {
+      // Narrow screens hide the left sidebar; the toggle opens it over
+      // the feed.
+      id: "left-overlay",
+      widths: (w) => w < 768,
+      open: async (p) => {
+        await channel(p, "작전과");
+        // At this width Zulip puts #streamlist-toggle over the button.
+        await p.click("#streamlist-toggle");
+        await p.waitForSelector(".column-left.expanded #left-sidebar", { state: "visible" });
+        await p.waitForTimeout(500);
+      },
+      close: async (p) => {
+        await p.click("#streamlist-toggle");
+        await p.waitForFunction(() => !document.querySelector(".column-left.expanded"));
+      },
+    },
   ].map((s) => ({ ...s, reset }));
 }
