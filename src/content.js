@@ -13,6 +13,7 @@
     if (!site || !site.enabled) return {};
     return {
       "data-zr-theme": site.theme,
+      "data-zr-layout": site.layout,
       "data-zr-font": site.font,
       "data-zr-avatars": site.avatars,
       "data-zr-width": site.width,
@@ -20,6 +21,7 @@
   }
 
   function apply(site) {
+    zrDynamic.update(site && site.enabled ? site : null); // src/dynamic.js
     const wanted = attrsFor(site);
     for (const name of root.getAttributeNames()) {
       if (name.startsWith("data-zr-") && !(name in wanted)) root.removeAttribute(name);

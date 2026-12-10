@@ -1,0 +1,138 @@
+/* Layout preset: notion. Shapes only; colors come from the color theme.
+
+   Zulip's columns are not touched. The one size that changes is the top
+   bar, which grows to hold a page-style title; Zulip offsets the sidebars,
+   the message feed and its sticky headers by --navbar-fixed-height, so
+   raising that variable moves all of them together. --header-height is
+   left alone because Zulip also sizes the navbar buttons with it. */
+
+html[data-zr-layout="notion"]:root {
+    --zr-title-extra: 1.5em;
+    --navbar-fixed-height: calc(
+        var(--header-height) + var(--zr-title-extra) + var(--navbar-alerts-wrapper-height)
+    );
+}
+
+/* ---------- Top bar: page title ---------- */
+
+html[data-zr-layout="notion"] .header {
+    height: calc(var(--header-height) + var(--zr-title-extra));
+}
+
+/* Title on the first line, description under it. The search box, the
+   buttons on the right and the logo keep their own height at the top. */
+html[data-zr-layout="notion"] #message_view_header {
+    height: calc(var(--header-height) + var(--zr-title-extra));
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.1em;
+    line-height: 1.25;
+}
+
+html[data-zr-layout="notion"] #message_view_header > :first-child {
+    height: auto;
+    font-size: 1.45em;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+html[data-zr-layout="notion"] #message_view_header .narrow_description {
+    max-width: 100%;
+    height: auto;
+    padding: 0;
+    font-size: 0.9em;
+    line-height: 1.3;
+}
+
+/* ---------- Left sidebar ---------- */
+
+/* Zulip writes these section titles in capitals; Notion uses sentence
+   case. Only Zulip's own sections: folder names are the user's text. */
+html[data-zr-layout="notion"] :is(
+    #views-label-container,
+    #direct-messages-section-header,
+    .stream-list-section-container[data-section-id="pinned-streams"],
+    .stream-list-section-container[data-section-id="normal-streams"],
+    .stream-list-section-container[data-section-id="dormant-streams"]
+) .left-sidebar-title > span,
+html[data-zr-layout="notion"] .stream-list-section-container:is(
+    [data-section-id="pinned-streams"],
+    [data-section-id="normal-streams"],
+    [data-section-id="dormant-streams"]
+) .left-sidebar-title {
+    display: inline-block;
+    text-transform: lowercase;
+}
+
+html[data-zr-layout="notion"] :is(
+    #views-label-container,
+    #direct-messages-section-header,
+    .stream-list-section-container[data-section-id="pinned-streams"],
+    .stream-list-section-container[data-section-id="normal-streams"],
+    .stream-list-section-container[data-section-id="dormant-streams"]
+) .left-sidebar-title > span::first-letter,
+html[data-zr-layout="notion"] .stream-list-section-container:is(
+    [data-section-id="pinned-streams"],
+    [data-section-id="normal-streams"],
+    [data-section-id="dormant-streams"]
+) .left-sidebar-title::first-letter {
+    text-transform: uppercase;
+}
+
+html[data-zr-layout="notion"] .left-sidebar-title {
+    font-weight: 550;
+    letter-spacing: 0;
+}
+
+/* Folder color: a small rounded square before the folder name. The hue
+   comes from src/dynamic.js, one per folder id. */
+html[data-zr-layout="notion"] .stream-list-section-container[data-section-id] .left-sidebar-title::before {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.45em;
+    border-radius: 0.15em;
+    background: oklch(0.68 0.11 var(--zr-folder-hue, 250));
+    vertical-align: 0.05em;
+}
+
+html[data-zr-layout="notion"] .stream-list-section-container:is(
+    [data-section-id="pinned-streams"],
+    [data-section-id="normal-streams"],
+    [data-section-id="dormant-streams"]
+) .left-sidebar-title::before {
+    display: none;
+}
+
+/* Rows: rounded hover and selection washes. */
+html[data-zr-layout="notion"] :is(.top_left_row, .bottom_left_row) {
+    border-radius: 6px;
+}
+
+/* Unread counts as quiet numbers instead of filled badges. */
+html[data-zr-layout="notion"] #left-sidebar .unread_count:is(.normal-count, .quiet-count) {
+    background: transparent;
+    color: var(--color-text-default);
+    font-weight: 600;
+}
+
+/* ---------- Message feed ---------- */
+
+/* The recipient bar becomes a heading on the page: no channel-colored
+   band (Zulip sets it inline, hence !important), a hairline under it.
+   It stays opaque because it is sticky and messages scroll beneath it. */
+html[data-zr-layout="notion"] .message_header_stream .message-header-contents {
+    background: var(--color-background-stream-message-content) !important;
+    border-bottom: 1px solid var(--color-message-header-contents-border-bottom);
+}
+
+html[data-zr-layout="notion"] .message_header .stream-topic-inner,
+html[data-zr-layout="notion"] .message_header .message-header-stream-name {
+    font-weight: 650;
+}
+
+html[data-zr-layout="notion"] #compose-content {
+    border-radius: 10px;
+}

@@ -6,7 +6,7 @@
 //   node test/visual.mjs [--themes calm,ink] [--modes light,dark]
 //                        [--widths 1400,1000,700] [--screens all|core|id,id]
 //                        [--font off|hangul|full] [--avatars square|round]
-//                        [--width full|narrow]
+//                        [--width full|narrow] [--layout zulip|notion|discord]
 //                        [--geometry on|off] [--shots on|off] [--warnings on|off]
 //
 // Geometry must not move at all unless an option that changes layout is on
@@ -27,7 +27,8 @@ const themes = (args.themes || "calm").split(",");
 const modes = (args.modes || "light,dark").split(",");
 const widths = (args.widths || "1400,1000,700").split(",").map(Number);
 const font = args.font || "off";
-const layoutChanging = font !== "off" || (args.width && args.width !== "full");
+const layoutPreset = args.layout || "zulip";
+const layoutChanging = font !== "off" || (args.width && args.width !== "full") || layoutPreset !== "zulip";
 const geometry = (args.geometry || (layoutChanging ? "off" : "on")) === "on";
 const shots = (args.shots || "on") === "on";
 // The reading-width option moves every column on purpose; the alignment
@@ -35,6 +36,7 @@ const shots = (args.shots || "on") === "on";
 const skeletonIgnore = args.width === "narrow" ? ["*"] : [];
 const site = {
   enabled: true,
+  layout: layoutPreset,
   font,
   avatars: args.avatars || "square",
   width: args.width || "full",
