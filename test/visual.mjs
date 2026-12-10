@@ -8,13 +8,14 @@
 //                        [--font off|hangul|full] [--avatars square|round]
 //                        [--width full|narrow] [--layout zulip|notion|discord]
 //                        [--icons zulip|thin|regular|bold]
+//                        [--zulip-lang ko] [--zulip-font-size 14] [--zulip-line-height 140]
 //                        [--geometry on|off] [--shots on|off] [--warnings on|off]
 //
 // Geometry must not move at all unless an option that changes layout is on
 // (font, width); pass --geometry off for those runs.
 import fs from "node:fs";
 import path from "node:path";
-import { launch, login, setSite, waitForTheme, setColorScheme, outDir } from "./lib.mjs";
+import { launch, login, setSite, waitForTheme, setColorScheme, setZulipSettings, outDir } from "./lib.mjs";
 import { capture, compare, pathsFor } from "./measure.mjs";
 import { screens as allScreens } from "./screens.mjs";
 
@@ -44,13 +45,20 @@ const site = {
   width: args.width || "full",
 };
 
-const pick = (list, width) => {
+const pick = (all, width) => {
+  const list = all.filter((s) => !s.widths || s.widths(width));
   const which = args.screens || "all";
-  if (which === "all") return width >= 1400 ? list : list.filter((s) => s.core);
+  if (which === "all") return width >= 1400 ? list : list.filter((s) => s.core || s.widths);
   if (which === "core") return list.filter((s) => s.core);
   const ids = which.split(",");
   return list.filter((s) => ids.includes(s.id));
 };
+
+// Zulip's own personal settings to test under, restored at the end.
+const zulipSettings = {};
+if (args["zulip-lang"]) zulipSettings.default_language = args["zulip-lang"];
+if (args["zulip-font-size"]) zulipSettings.web_font_size_px = args["zulip-font-size"];
+if (args["zulip-line-height"]) zulipSettings.web_line_height_percent = args["zulip-line-height"];
 
 const out = outDir("visual");
 const report = [];
@@ -60,6 +68,7 @@ for (const width of widths) {
   const env = await launch({ width, height: 900 });
   await setSite(env, null);
   const page = await login(env);
+  if (Object.keys(zulipSettings).length) await setZulipSettings(page, zulipSettings);
   for (const mode of modes) {
     await setColorScheme(page, mode);
     for (const screen of pick(allScreens(), width)) {
@@ -97,9 +106,19 @@ for (const width of widths) {
         failures++;
         report.push({ tag, error: e.message.split("\n")[0] });
         console.log(`ERR  ${tag}: ${e.message.split("\n")[0]}`);
+      } finally {
+        // Screens that change Zulip state (collapsed sidebars) undo it.
+        await screen.close?.(page).catch((e) => console.log(`ERR  ${tag} close: ${e.message.split("\n")[0]}`));
       }
     }
   }
+  await env.context.close();
+}
+
+if (Object.keys(zulipSettings).length) {
+  const env = await launch();
+  const page = await login(env);
+  await setZulipSettings(page, { default_language: "en", web_font_size_px: 16, web_line_height_percent: 140 });
   await env.context.close();
 }
 
