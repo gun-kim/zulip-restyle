@@ -6,6 +6,7 @@
 //   { host: "zulip.example.com" | "*.example.com", enabled: true,
 //     theme: "calm",          // id in themes/themes.json (colors)
 //     layout: "zulip",        // "zulip" | "notion" | "discord" (shapes)
+//     icons: "regular",       // "zulip" | "thin" | "regular" | "bold"
 //     font: "hangul",         // "off" | "hangul" | "full"
 //     avatars: "square",      // "square" (Zulip's) | "round"
 //     width: "full" }         // "full" (Zulip's) | "narrow"
@@ -14,6 +15,7 @@ const ZR_DEFAULT_SITE = Object.freeze({
   enabled: true,
   theme: "calm",
   layout: "zulip",
+  icons: "regular",
   font: "hangul",
   avatars: "square",
   width: "full",

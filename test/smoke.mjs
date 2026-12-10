@@ -17,7 +17,7 @@ const check = async (name, fn) => {
   }
 };
 
-const site = { enabled: true, theme: "calm", layout: "zulip", font: "hangul", avatars: "square", width: "full" };
+const site = { enabled: true, theme: "calm", layout: "zulip", icons: "regular", font: "hangul", avatars: "square", width: "full" };
 let page;
 
 await check("Zulip loads with no site registered", async () => {
@@ -38,6 +38,7 @@ await check("adding the site reaches the already-open tab", async () => {
   assert.deepEqual(attrs, {
     "data-zr-theme": "calm",
     "data-zr-layout": "zulip",
+    "data-zr-icons": "regular",
     "data-zr-font": "hangul",
     "data-zr-avatars": "square",
     "data-zr-width": "full",

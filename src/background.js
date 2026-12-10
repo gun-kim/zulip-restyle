@@ -9,6 +9,7 @@ const CONTENT = {
   css: [
     "styles/themes.css",
     "styles/polish.css",
+    "styles/icons.css",
     "styles/layout.css",
     "styles/layout-notion.css",
     "styles/layout-discord.css",

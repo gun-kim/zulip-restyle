@@ -7,6 +7,7 @@
 //                        [--widths 1400,1000,700] [--screens all|core|id,id]
 //                        [--font off|hangul|full] [--avatars square|round]
 //                        [--width full|narrow] [--layout zulip|notion|discord]
+//                        [--icons zulip|thin|regular|bold]
 //                        [--geometry on|off] [--shots on|off] [--warnings on|off]
 //
 // Geometry must not move at all unless an option that changes layout is on
@@ -37,6 +38,7 @@ const skeletonIgnore = args.width === "narrow" ? ["*"] : [];
 const site = {
   enabled: true,
   layout: layoutPreset,
+  icons: args.icons || "zulip",
   font,
   avatars: args.avatars || "square",
   width: args.width || "full",

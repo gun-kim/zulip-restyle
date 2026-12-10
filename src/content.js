@@ -14,6 +14,7 @@
     return {
       "data-zr-theme": site.theme,
       "data-zr-layout": site.layout,
+      "data-zr-icons": site.icons,
       "data-zr-font": site.font,
       "data-zr-avatars": site.avatars,
       "data-zr-width": site.width,
