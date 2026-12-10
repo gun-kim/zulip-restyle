@@ -1,3 +1,26 @@
 {
-  "calm": { "name": "차분한 뉴트럴", "description": "placeholder" }
+  "calm": {
+    "name": "차분한 뉴트럴",
+    "description": "푸른빛이 도는 회색과 남색 포인트. 순정 Zulip과 가장 가깝습니다.",
+    "neutral": { "hue": 250, "chroma": { "light": 0.02, "dark": 0.022 } },
+    "accent": { "hue": 272, "chroma": 1.0 }
+  },
+  "paper": {
+    "name": "종이",
+    "description": "미색 바탕과 따뜻한 회색, 차분한 파랑 포인트. 문서 도구 같은 느낌입니다.",
+    "neutral": { "hue": 80, "chroma": { "light": 0.03, "dark": 0.016 }, "floor": 0.3 },
+    "accent": { "hue": 250, "chroma": 0.8 }
+  },
+  "forest": {
+    "name": "숲",
+    "description": "초록빛 회색과 녹색 포인트. 오래 읽어도 눈이 편한 색입니다.",
+    "neutral": { "hue": 165, "chroma": { "light": 0.026, "dark": 0.022 }, "floor": 0.2 },
+    "accent": { "hue": 160, "chroma": 0.75 }
+  },
+  "midnight": {
+    "name": "한밤",
+    "description": "다크 모드에서 깊은 남색 바탕과 하늘색 포인트. 라이트 모드에서는 차가운 회색입니다.",
+    "neutral": { "hue": 262, "chroma": { "light": 0.018, "dark": 0.045 } },
+    "accent": { "hue": 222, "chroma": 0.9 }
+  }
 }

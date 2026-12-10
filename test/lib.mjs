@@ -70,7 +70,7 @@ export async function login(env) {
   await page.fill("#id_username", EMAIL);
   await page.fill("#id_password", PASSWORD);
   await page.click("#login_form button[type=submit]");
-  await page.waitForSelector("#left-sidebar", { timeout: 60000 });
+  await page.waitForSelector("#navbar-fixed-container", { timeout: 60000 });
   await dismissOnboarding(page);
   return page;
 }

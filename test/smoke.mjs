@@ -1,8 +1,9 @@
 // Stage 0 check: the extension plumbing works against a real Zulip.
 //   node test/smoke.mjs
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
-import { launch, login, setSite, waitForTheme, outDir, BASE } from "./lib.mjs";
+import { launch, login, setSite, waitForTheme, outDir, BASE, ROOT } from "./lib.mjs";
 
 const out = outDir("smoke");
 const env = await launch();
@@ -64,7 +65,7 @@ await check("registered script applies on reload, before Zulip renders", async (
   // The attribute must already be there when the app's DOM appears.
   const early = await page.evaluate(() => document.documentElement.getAttribute("data-zr-theme"));
   assert.equal(early, "calm");
-  await page.waitForSelector("#left-sidebar", { timeout: 60000 });
+  await page.waitForSelector("#navbar-fixed-container", { timeout: 60000 });
 });
 
 await check("Zulip DOM is untouched (no extension elements)", async () => {
@@ -89,6 +90,17 @@ await check("popup renders the site list", async () => {
   assert.equal(await popup.inputValue('[data-field="theme"]'), "calm");
   await popup.screenshot({ path: path.join(out, "popup.png") });
   await popup.close();
+});
+
+await check("every generated theme value is a valid color", async () => {
+  const css = fs.readFileSync(path.join(ROOT, "styles", "themes.css"), "utf8");
+  const decls = [...css.matchAll(/^\s*(--[\w-]+):\s*(.+);$/gm)].map((m) => [m[1], m[2]]);
+  const bad = await page.evaluate(
+    (list) => list.filter(([, value]) => !CSS.supports("color", value)),
+    decls,
+  );
+  assert.ok(decls.length > 1000, `only ${decls.length} declarations found`);
+  assert.deepEqual(bad.slice(0, 5), []);
 });
 
 await check("no page errors", async () => {
