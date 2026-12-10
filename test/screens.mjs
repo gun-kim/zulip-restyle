@@ -1,0 +1,109 @@
+// The Zulip screens the visual check walks through. Each entry opens a
+// screen from a settled state (no overlay open, Escape pressed).
+// `core` screens are also checked at narrow widths.
+
+async function streamIds(page) {
+  return page.evaluate(async () => {
+    const res = await fetch("/json/streams");
+    const { streams } = await res.json();
+    return Object.fromEntries(streams.map((s) => [s.name, s.stream_id]));
+  });
+}
+
+// Zulip's hash encoding: encodeURIComponent with % turned into '.'.
+const enc = (text) => encodeURIComponent(text).replace(/\./g, "%2E").replace(/%/g, ".");
+
+async function go(page, hash, ready) {
+  await page.evaluate((h) => (window.location.hash = h), hash);
+  if (ready) await page.waitForSelector(ready, { state: "visible", timeout: 15000 });
+  await page.waitForTimeout(700);
+}
+
+async function reset(page) {
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Escape");
+  await page.waitForTimeout(150);
+}
+
+// Selects the newest message in the current narrow and opens something on it.
+async function onLastMessage(page, key, ready) {
+  await page.keyboard.press("End");
+  await page.waitForTimeout(300);
+  await page.keyboard.press(key);
+  await page.waitForSelector(ready, { state: "visible", timeout: 5000 });
+  await page.waitForTimeout(400);
+}
+
+export function screens() {
+  let ids;
+  const channel = async (page, name, topic) => {
+    ids ||= await streamIds(page);
+    const hash = `#narrow/channel/${ids[name]}-${enc(name)}` + (topic ? `/topic/${enc(topic)}` : "");
+    await go(page, hash, ".message-list .message_row");
+  };
+
+  return [
+    { id: "inbox", core: true, open: (p) => go(p, "#inbox", "#inbox-main") },
+    { id: "recent", core: true, open: (p) => go(p, "#recent", "#recent_view_table") },
+    { id: "feed", core: true, open: (p) => go(p, "#feed", ".message-list .message_row") },
+    { id: "channel", core: true, open: (p) => channel(p, "작전과") },
+    { id: "topic-table", open: (p) => channel(p, "작전과", "주간 훈련 계획") },
+    { id: "channel-code", open: (p) => channel(p, "개발팀") },
+    { id: "channel-poll", open: (p) => channel(p, "행정반") },
+    { id: "dms", core: true, open: (p) => go(p, "#narrow/is/dm", ".message-list .message_row") },
+    { id: "mentions", open: (p) => go(p, "#narrow/is/mentioned", ".message-list .message_row") },
+    {
+      id: "compose",
+      core: true,
+      open: async (p) => {
+        await channel(p, "작전과", "주간 훈련 계획");
+        await p.keyboard.press("r");
+        await p.waitForSelector("#compose-textarea", { state: "visible" });
+        await p.fill("#compose-textarea", "답장 작성 중입니다. **굵게** `코드`");
+        await p.waitForTimeout(300);
+      },
+    },
+    {
+      id: "message-menu",
+      open: async (p) => {
+        await channel(p, "작전과", "주간 훈련 계획");
+        await onLastMessage(p, "i", ".popover-menu, [data-tippy-root]");
+      },
+    },
+    {
+      id: "user-card",
+      open: async (p) => {
+        await channel(p, "작전과", "주간 훈련 계획");
+        await onLastMessage(p, "u", ".user-card-popover-title, #user-card-popover, [data-tippy-root]");
+      },
+    },
+    {
+      id: "emoji-picker",
+      open: async (p) => {
+        await channel(p, "잡담", "점심 메뉴");
+        await onLastMessage(p, ":", "#emoji-picker, .emoji-picker-popover");
+      },
+    },
+    {
+      id: "search",
+      open: async (p) => {
+        await go(p, "#inbox", "#inbox-main");
+        await p.keyboard.press("/");
+        await p.keyboard.type("훈련");
+        await p.waitForTimeout(800);
+      },
+    },
+    {
+      id: "shortcuts-modal",
+      open: async (p) => {
+        await go(p, "#inbox", "#inbox-main");
+        await p.keyboard.press("?");
+        await p.waitForSelector(".informational-overlays, #keyboard-shortcuts", { state: "visible" });
+        await p.waitForTimeout(400);
+      },
+    },
+    { id: "settings-profile", open: (p) => go(p, "#settings/profile", "#settings_page") },
+    { id: "settings-preferences", open: (p) => go(p, "#settings/preferences", "#settings_page") },
+    { id: "org-settings", open: (p) => go(p, "#organization/organization-profile", "#settings_page") },
+    { id: "channel-settings", open: (p) => go(p, "#channels/subscribed", "#add_new_subscription") },
+  ].map((s) => ({ ...s, reset }));
+}

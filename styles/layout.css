@@ -1,0 +1,12 @@
+/* Stage 3: layout options.
+
+   Reading width. Zulip derives the maximum width of the navbar, the
+   message area and the compose box from one variable, and lines the
+   sidebars up around it, so narrowing that variable keeps every column
+   in step. Zulip's own "fluid layout width" setting still wins.
+   Zulip's value is 57.4125em; em follows the font size chosen in Zulip's
+   preferences, so the narrowing scales with it. */
+
+html[data-zr-width="narrow"]:root {
+    --message-area-max-width: 42em;
+}

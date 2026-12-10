@@ -1,0 +1,140 @@
+// Builds styles/themes.css from Zulip's color variables (zulip/<version>/
+// colors.json) and the theme definitions in themes/themes.json.
+//
+//   node tools/build-themes.mjs [zulip-version]
+//
+// A theme never invents colors for Zulip's ~600 variables one by one.
+// Every color literal is converted to OKLCH and adjusted by its role:
+//
+//   neutral  (gray, chroma below NEUTRAL_C)    -> tinted with the theme's
+//            neutral hue; the tint fades out toward pure white and black
+//   brand    (Zulip's blue-violet, hue 250-305) -> rotated to the theme's
+//            accent hue, chroma scaled
+//   anything else (red, amber, green, cyan, DM beige ...) -> unchanged,
+//            so danger, warning, success and mention colors keep meaning
+//
+// Lightness is never changed. Text/background contrast therefore stays
+// where Zulip put it, in light and dark mode, on every screen, including
+// popovers, modals and settings that a hand-written theme tends to miss.
+// themes.json can still pin individual variables with "overrides".
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseColor, rgbToOklch, oklchToRgb, formatRgb, COLOR_LITERAL } from "./color.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const NEUTRAL_C = 0.008;
+const BRAND = { from: 250, to: 305, center: 285 };
+
+const version =
+  process.argv[2] ||
+  fs
+    .readdirSync(path.join(ROOT, "zulip"))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .at(-1);
+const { vars, zulip_version } = JSON.parse(fs.readFileSync(path.join(ROOT, "zulip", version, "colors.json"), "utf8"));
+const themes = JSON.parse(fs.readFileSync(path.join(ROOT, "themes", "themes.json"), "utf8"));
+
+// Index of the parenthesis that closes the one opened at `open`.
+function closing(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === "(") depth++;
+    else if (text[i] === ")" && --depth === 0) return i;
+  }
+  throw new Error(`unbalanced: ${text}`);
+}
+
+function splitTopLevel(text) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "(") depth++;
+    else if (text[i] === ")") depth--;
+    else if (text[i] === "," && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map((p) => p.trim());
+}
+
+// Picks one side of every light-dark(), however deeply nested.
+function resolveMode(value, mode) {
+  const at = value.indexOf("light-dark(");
+  if (at === -1) return value;
+  const open = at + "light-dark".length;
+  const close = closing(value, open);
+  const [light, dark] = splitTopLevel(value.slice(open + 1, close));
+  const picked = resolveMode(mode === "light" ? light : dark, mode);
+  return resolveMode(value.slice(0, at) + picked + value.slice(close + 1), mode);
+}
+
+const inBrand = (h) => h >= BRAND.from && h <= BRAND.to;
+
+function transformColor(literal, theme, mode) {
+  const rgb = parseColor(literal);
+  if (!rgb || rgb[3] === 0) return literal;
+  const [L, C, H, a] = rgbToOklch(rgb);
+  let out;
+  if (C < NEUTRAL_C) {
+    let fade = Math.min(1, 1.2 * Math.sqrt(4 * L * (1 - L)));
+    // "floor" keeps some tint on near-white surfaces (paper-like themes);
+    // near-black stays neutral so text and shadows don't go muddy.
+    if (L > 0.5) fade = Math.max(fade, theme.neutral.floor ?? 0);
+    out = [L, theme.neutral.chroma[mode] * fade, theme.neutral.hue, a];
+  } else if (inBrand(H)) {
+    const hue = theme.accent.hue + (H - BRAND.center) * 0.5;
+    out = [L, C * theme.accent.chroma, (hue + 360) % 360, a];
+  } else {
+    return literal;
+  }
+  return formatRgb(oklchToRgb(out));
+}
+
+function transformValue(value, theme, mode) {
+  return value.replace(COLOR_LITERAL, (lit) => transformColor(lit, theme, mode));
+}
+
+function themeBlock(id, theme) {
+  const both = [];
+  const darkOnly = [];
+  for (const [name, v] of Object.entries(vars)) {
+    const pinned = theme.overrides?.[name];
+    const stockDark = resolveMode(v.dark ?? v.base, "dark");
+    const dark = pinned?.dark ?? transformValue(stockDark, theme, "dark");
+    if (v.base === undefined) {
+      // Zulip leaves it undefined in light mode, so must we.
+      if (dark !== stockDark) darkOnly.push(`    ${name}: ${dark};`);
+      continue;
+    }
+    const stockLight = resolveMode(v.base, "light");
+    const light = pinned?.light ?? transformValue(stockLight, theme, "light");
+    if (light === stockLight && dark === stockDark) continue;
+    both.push(`    ${name}: ${light === dark ? light : `light-dark(${light}, ${dark})`};`);
+  }
+  for (const name of Object.keys(theme.overrides || {})) {
+    if (!vars[name]) throw new Error(`theme ${id}: override ${name} is not a Zulip ${version} variable`);
+  }
+  const sel = `html[data-zr-theme="${id}"]`;
+  let css = `${sel}:root {\n${both.join("\n")}\n}\n`;
+  if (darkOnly.length) {
+    // Same two triggers Zulip uses for its own dark-only values.
+    const body = darkOnly.join("\n");
+    css += `\n${sel}.dark-theme:root {\n${body}\n}\n`;
+    css += `\n@media screen and (prefers-color-scheme: dark) {\n    ${sel}.color-scheme-automatic:root {\n${body.replace(/^/gm, "    ")}\n    }\n}\n`;
+  }
+  return { css, changed: both.length + darkOnly.length };
+}
+
+const header = `/* Generated by tools/build-themes.mjs from zulip/${version}/colors.json
+   (Zulip ${zulip_version}) and themes/themes.json. Do not edit by hand. */\n`;
+const blocks = [];
+for (const [id, theme] of Object.entries(themes)) {
+  const { css, changed } = themeBlock(id, theme);
+  blocks.push(`/* ${theme.name}: ${changed} of ${Object.keys(vars).length} variables */\n${css}`);
+  console.log(`${id}: ${changed} variables`);
+}
+fs.writeFileSync(path.join(ROOT, "styles", "themes.css"), header + "\n" + blocks.join("\n"));

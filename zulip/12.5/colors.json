@@ -1,0 +1,1872 @@
+{
+ "zulip_version": "12.5",
+ "source": "https://zulip.localhost",
+ "vars": {
+  "--color-active-dropdown-item": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 90%))"
+  },
+  "--color-active-row-modal": {
+   "base": "light-dark(hsl(0deg 0% 98%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-alert-error-red": {
+   "base": "hsl(0deg 80% 40%)"
+  },
+  "--color-alert-red": {
+   "base": "hsl(16deg 60% 45%)"
+  },
+  "--color-animated-button-text": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-arrow-recent-view-table-thead-th": {
+   "base": "light-dark(hsl(229deg 9% 36% / 50%), hsl(229deg 10% 70% / 50%))"
+  },
+  "--color-background": {
+   "base": "light-dark(hsl(0deg 0% 94%), hsl(0deg 0% 11%))"
+  },
+  "--color-background-active-narrow-filter": {
+   "base": "light-dark(hsl(0deg 0% 100%), color-mix(in srgb, hsl(0deg 0% 100%) 8%, hsl(0deg 0% 11%)))"
+  },
+  "--color-background-active-popover-menu": {
+   "base": "light-dark(hsl(220deg 12% 5% / 7%), hsl(220deg 12% 95% / 7%))"
+  },
+  "--color-background-alert-word": {
+   "base": "light-dark(hsl(18deg 100% 84%), hsl(22deg 70% 35%))"
+  },
+  "--color-background-animated-button": {
+   "base": "light-dark(hsl(0deg 0% 90%), hsl(211deg 29% 14%))"
+  },
+  "--color-background-animated-button-hover": {
+   "base": "hsl(240deg 96% 68%)"
+  },
+  "--color-background-brand-banner": {
+   "base": "light-dark(hsl(254deg 42% 94%), hsl(254deg 49% 16%))"
+  },
+  "--color-background-brand-icon-button-square-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(264deg 100% 22%) 10%, transparent), color-mix(in oklch, hsl(251deg 100% 72%) 18%, transparent))"
+  },
+  "--color-background-brand-icon-button-square-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(264deg 100% 22%) 5%, transparent), color-mix(in oklch, hsl(251deg 100% 72%) 14%, transparent))"
+  },
+  "--color-background-brand-solid-action-button": {
+   "base": "light-dark(hsl(254deg 99% 68%), hsl(261deg 79% 43%))"
+  },
+  "--color-background-brand-solid-action-button-active": {
+   "base": "light-dark(hsl(258deg 66% 51%), hsl(261deg 79% 43%))"
+  },
+  "--color-background-brand-solid-action-button-hover": {
+   "base": "light-dark(hsl(255deg 81% 61%), hsl(258deg 66% 51%))"
+  },
+  "--color-background-brand-subtle-action-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(254deg 99% 68%) 12%, transparent), color-mix(in oklch, hsl(246deg 96% 79%) 12%, transparent))"
+  },
+  "--color-background-brand-subtle-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(254deg 99% 68%) 22%, transparent), color-mix(in oklch, hsl(246deg 96% 79%) 12%, transparent))"
+  },
+  "--color-background-brand-subtle-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(254deg 99% 68%) 17%, transparent), color-mix(in oklch, hsl(246deg 96% 79%) 17%, transparent))"
+  },
+  "--color-background-brand-text-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(264deg 100% 22%) 10%, transparent), color-mix(in oklch, hsl(251deg 100% 72%) 18%, transparent))"
+  },
+  "--color-background-brand-text-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(264deg 100% 22%) 5%, transparent), color-mix(in oklch, hsl(251deg 100% 72%) 14%, transparent))"
+  },
+  "--color-background-button-inbox-focus": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 20%))"
+  },
+  "--color-background-button-inbox-selected": {
+   "base": "light-dark(hsl(0deg 0% 0% / 5%), hsl(0deg 0% 100% / 5%))"
+  },
+  "--color-background-compose-new-message-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-compose-new-message-button-active": {
+   "base": "light-dark(hsl(0deg 0% 95%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-compose-new-message-button-hover": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 15%))"
+  },
+  "--color-background-danger-banner": {
+   "base": "light-dark(hsl(0deg 35% 92%), hsl(0deg 52% 18%))"
+  },
+  "--color-background-danger-icon-button-square-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(359deg 93% 39%) 13%, transparent), color-mix(in oklch, hsl(5deg 88% 60%) 17%, transparent))"
+  },
+  "--color-background-danger-icon-button-square-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(359deg 93% 39%) 9%, transparent), color-mix(in oklch, hsl(5deg 88% 60%) 12%, transparent))"
+  },
+  "--color-background-danger-solid-action-button": {
+   "base": "light-dark(hsl(4deg 75% 53%), hsl(2deg 74% 47%))"
+  },
+  "--color-background-danger-solid-action-button-active": {
+   "base": "light-dark(hsl(359deg 93% 39%), hsl(2deg 74% 47%))"
+  },
+  "--color-background-danger-solid-action-button-hover": {
+   "base": "light-dark(hsl(2deg 74% 47%), hsl(4deg 75% 53%))"
+  },
+  "--color-background-danger-subtle-action-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(4deg 75% 53%) 13%, transparent), color-mix(in oklch, hsl(5deg 98% 65%) 12%, transparent))"
+  },
+  "--color-background-danger-subtle-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(4deg 75% 53%) 23%, transparent), color-mix(in oklch, hsl(5deg 98% 65%) 12%, transparent))"
+  },
+  "--color-background-danger-subtle-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(4deg 75% 53%) 18%, transparent), color-mix(in oklch, hsl(5deg 98% 65%) 17%, transparent))"
+  },
+  "--color-background-danger-text-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(359deg 93% 39%) 13%, transparent), color-mix(in oklch, hsl(5deg 88% 60%) 17%, transparent))"
+  },
+  "--color-background-danger-text-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(359deg 93% 39%) 9%, transparent), color-mix(in oklch, hsl(5deg 88% 60%) 12%, transparent))"
+  },
+  "--color-background-deactivated-user-pill": {
+   "base": "light-dark(hsl(8deg 96% 91%), hsl(360deg 97% 25%))"
+  },
+  "--color-background-direct-mention": {
+   "base": "light-dark(hsl(240deg 52% 95%), hsl(240deg 13% 16%))"
+  },
+  "--color-background-disabled-dropdown-widget-button": {
+   "base": "light-dark(hsl(0deg 0% 93%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-disabled-modal-select": {
+   "base": "light-dark(hsl(0deg 0% 90%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-disabled-settings-select": {
+   "base": "light-dark(hsl(0deg 0% 93%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-dropdown-widget": {
+   "base": "light-dark(hsl(240deg 20% 98%), hsl(240deg 5% 16%))"
+  },
+  "--color-background-dropdown-widget-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-emoji-picker-emoji-focus": {
+   "base": "light-dark(hsl(0deg 0% 93%), hsl(212deg 28% 8% / 75%))"
+  },
+  "--color-background-emoji-picker-emoji-reacted": {
+   "base": "light-dark(hsl(195deg 50% 95%), hsl(0deg 0% 0% / 50%))"
+  },
+  "--color-background-emoji-picker-emoji-reacted-focus": {
+   "base": "light-dark(hsl(195deg 55% 88%), hsl(0deg 0% 20% / 70%))"
+  },
+  "--color-background-emoji-picker-popover": {
+   "base": "light-dark(hsl(0deg 0% 93%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-emoji-picker-popover-tab-item-active": {
+   "base": "light-dark(hsl(0deg 0% 100% / 20%), hsl(0deg 0% 0% / 50%))"
+  },
+  "--color-background-error-main-view-banner": {
+   "base": "light-dark(hsl(4deg 35% 90%), hsl(0deg 60% 19%))"
+  },
+  "--color-background-error-main-view-banner-action-button": {
+   "base": "light-dark(hsl(3deg 57% 33% / 10%), hsl(3deg 73% 74% / 10%))"
+  },
+  "--color-background-error-main-view-banner-action-button-active": {
+   "base": "light-dark(hsl(3deg 57% 33% / 15%), hsl(3deg 73% 74% / 20%))"
+  },
+  "--color-background-error-main-view-banner-action-button-hover": {
+   "base": "light-dark(hsl(3deg 57% 33% / 12%), hsl(3deg 73% 74% / 15%))"
+  },
+  "--color-background-exit-hover-deactivated-user-pill": {
+   "base": "light-dark(hsl(4deg 75% 53% / 15%), hsl(0deg 0% 100% / 7%))"
+  },
+  "--color-background-group-mention": {
+   "base": "light-dark(hsl(180deg 40% 94%), hsl(180deg 13% 14%))"
+  },
+  "--color-background-hover-narrow-filter": {
+   "base": "light-dark(hsl(0deg 0% 97%), color-mix(in srgb, hsl(0deg 0% 97%) 8%, hsl(0deg 0% 11%)))"
+  },
+  "--color-background-hover-popover-menu": {
+   "base": "light-dark(hsl(220deg 12% 5% / 5%), hsl(220deg 12% 95% / 5%))"
+  },
+  "--color-background-image-loader": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 100% / 10%))"
+  },
+  "--color-background-image-thumbnail": {
+   "base": "light-dark(hsl(0deg 0% 0% / 3%), hsl(0deg 0% 100% / 3%))"
+  },
+  "--color-background-image-thumbnail-hover": {
+   "base": "light-dark(hsl(0deg 0% 0% / 30%), hsl(0deg 0% 100% / 35%))"
+  },
+  "--color-background-inbox": {
+   "base": "var(--color-background)"
+  },
+  "--color-background-inbox-no-unreads-illustration": {
+   "base": "light-dark(hsl(147deg 57% 25%), hsl(147deg 40% 55%))"
+  },
+  "--color-background-inbox-row": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 14%))"
+  },
+  "--color-background-inbox-row-hover": {
+   "base": "light-dark(color-mix(in srgb, hsl(0deg 0% 0%) 5%, hsl(0deg 0% 100%)), color-mix(in srgb, hsl(0deg 0% 100%) 5%, hsl(0deg 0% 14%)))"
+  },
+  "--color-background-inbox-search": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(225deg 6% 10%))"
+  },
+  "--color-background-inbox-search-focus": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(225deg 6% 7%))"
+  },
+  "--color-background-inbox-search-hover": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(225deg 6% 8%))"
+  },
+  "--color-background-info-banner": {
+   "base": "light-dark(hsl(204deg 58% 92%), hsl(204deg 100% 12%))"
+  },
+  "--color-background-info-icon-button-square-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(241deg 95% 25%) 9%, transparent), color-mix(in oklch, hsl(224deg 98% 65%) 17%, transparent))"
+  },
+  "--color-background-info-icon-button-square-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(241deg 95% 25%) 5%, transparent), color-mix(in oklch, hsl(224deg 98% 65%) 12%, transparent))"
+  },
+  "--color-background-info-main-view-banner": {
+   "base": "light-dark(hsl(204deg 58% 92%), hsl(204deg 100% 12%))"
+  },
+  "--color-background-info-main-view-banner-action-button": {
+   "base": "light-dark(hsl(204deg 49% 29% / 10%), hsl(205deg 58% 69% / 10%))"
+  },
+  "--color-background-info-main-view-banner-action-button-active": {
+   "base": "light-dark(hsl(204deg 49% 29% / 15%), hsl(205deg 58% 69% / 20%))"
+  },
+  "--color-background-info-main-view-banner-action-button-hover": {
+   "base": "light-dark(hsl(204deg 49% 29% / 12%), hsl(205deg 58% 69% / 15%))"
+  },
+  "--color-background-info-solid-action-button": {
+   "base": "light-dark(hsl(226deg 100% 62%), hsl(228deg 75% 47%))"
+  },
+  "--color-background-info-solid-action-button-active": {
+   "base": "hsl(228deg 75% 47%)"
+  },
+  "--color-background-info-solid-action-button-hover": {
+   "base": "hsl(226deg 83% 55%)"
+  },
+  "--color-background-info-subtle-action-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(226deg 100% 62%) 12%, transparent), color-mix(in oklch, hsl(222deg 98% 79%) 12%, transparent))"
+  },
+  "--color-background-info-subtle-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(226deg 100% 62%) 22%, transparent), color-mix(in oklch, hsl(222deg 98% 79%) 12%, transparent))"
+  },
+  "--color-background-info-subtle-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(226deg 100% 62%) 17%, transparent), color-mix(in oklch, hsl(222deg 98% 79%) 17%, transparent))"
+  },
+  "--color-background-info-text-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(241deg 95% 25%) 9%, transparent), color-mix(in oklch, hsl(224deg 98% 65%) 17%, transparent))"
+  },
+  "--color-background-info-text-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(241deg 95% 25%) 5%, transparent), color-mix(in oklch, hsl(224deg 98% 65%) 12%, transparent))"
+  },
+  "--color-background-input": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(225deg 6% 10%))"
+  },
+  "--color-background-input-focus": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(225deg 6% 7%))"
+  },
+  "--color-background-input-pill": {
+   "base": "light-dark(hsl(237deg 68% 94%), hsl(240deg 65% 60% / 38%))"
+  },
+  "--color-background-input-pill-exit-hover": {
+   "base": "light-dark(hsl(240deg 70% 70% / 15%), hsl(0deg 0% 100% / 7%))"
+  },
+  "--color-background-input-pill-hover": {
+   "base": "light-dark(hsl(240deg 70% 70% / 30%), hsl(240deg 52% 60% / 45%))"
+  },
+  "--color-background-input-pill-search": {
+   "base": "light-dark(hsl(237deg 68% 94%), hsl(240deg 65% 60% / 30%))"
+  },
+  "--color-background-integration-url": {
+   "base": "light-dark(transparent, hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-legacy-input": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-main-view-banner-moving-bar": {
+   "base": "light-dark(hsl(204deg 63% 85%), hsl(204deg 63% 18%))"
+  },
+  "--color-background-modal": {
+   "base": "light-dark(hsl(0deg 0% 93%), hsl(0deg 0% 14%))"
+  },
+  "--color-background-modal-bar": {
+   "base": "light-dark(hsl(0deg 0% 96%), hsl(0deg 0% 20%))"
+  },
+  "--color-background-modal-overlay": {
+   "base": "color-mix(in oklch, hsl(0deg 0% 0%) 25%, transparent)"
+  },
+  "--color-background-navbar": {
+   "base": "light-dark(hsl(0deg 0% 97%), hsl(0deg 0% 13%))"
+  },
+  "--color-background-navigation-item-hover": {
+   "base": "light-dark(hsl(240deg 100% 50% / 7%), hsl(240deg 100% 75% / 20%))"
+  },
+  "--color-background-neutral-banner": {
+   "base": "light-dark(hsl(240deg 7% 93%), hsl(240deg 7% 17%))"
+  },
+  "--color-background-neutral-icon-button-square-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 11%, transparent), color-mix(in oklch, hsl(230deg 9% 60%) 18%, transparent))"
+  },
+  "--color-background-neutral-icon-button-square-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 7%, transparent), color-mix(in oklch, hsl(230deg 9% 60%) 14%, transparent))"
+  },
+  "--color-background-neutral-solid-action-button": {
+   "base": "light-dark(hsl(229deg 7% 50%), hsl(229deg 9% 36%))"
+  },
+  "--color-background-neutral-solid-action-button-active": {
+   "base": "light-dark(hsl(232deg 7% 44%), hsl(229deg 9% 36%))"
+  },
+  "--color-background-neutral-solid-action-button-hover": {
+   "base": "light-dark(hsl(229deg 7% 47%), hsl(229deg 8% 42%))"
+  },
+  "--color-background-neutral-subtle-action-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(230deg 7% 50%) 12%, transparent), color-mix(in oklch, hsl(231deg 11% 76%) 12%, transparent))"
+  },
+  "--color-background-neutral-subtle-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(230deg 7% 50%) 22%, transparent), color-mix(in oklch, hsl(231deg 11% 76%) 12%, transparent))"
+  },
+  "--color-background-neutral-subtle-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(230deg 7% 50%) 17%, transparent), color-mix(in oklch, hsl(231deg 11% 76%) 17%, transparent))"
+  },
+  "--color-background-neutral-text-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 11%, transparent), color-mix(in oklch, hsl(230deg 9% 60%) 18%, transparent))"
+  },
+  "--color-background-neutral-text-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 7%, transparent), color-mix(in oklch, hsl(230deg 9% 60%) 14%, transparent))"
+  },
+  "--color-background-non-empty-overlay-indicator": {
+   "base": "light-dark(hsl(0deg 0% 100% / 90%), hsl(212deg 28% 8% / 75%))"
+  },
+  "--color-background-notification-table-thead": {
+   "dark": "hsl(0deg 0% 0% / 20%)"
+  },
+  "--color-background-overlay": {
+   "base": "light-dark(hsl(0deg 0% 13% / 80%), hsl(212deg 28% 8% / 75%))"
+  },
+  "--color-background-pill-container": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-pill-container-input-disabled": {
+   "base": "light-dark(hsl(0deg 0% 93%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-pill-container-without-placeholder": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-poll-vote-focus": {
+   "base": "light-dark(hsl(156deg 41% 90%), hsl(185deg 40% 35%))"
+  },
+  "--color-background-poll-vote-hover": {
+   "base": "light-dark(var(--color-background-widget-button), hsl(185deg 20% 20%))"
+  },
+  "--color-background-popover": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 17%))"
+  },
+  "--color-background-popover-menu": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 17%))"
+  },
+  "--color-background-private-message-content": {
+   "base": "light-dark(hsl(45deg 20% 96%), hsl(46deg 7% 16%))"
+  },
+  "--color-background-private-message-header": {
+   "base": "light-dark(hsl(46deg 35% 93%), hsl(46deg 15% 20%))"
+  },
+  "--color-background-recent-filters-button-disabled": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 50%))"
+  },
+  "--color-background-recent-filters-button-focus": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 50%))"
+  },
+  "--color-background-recent-view-participant-overflow": {
+   "base": "light-dark(hsl(0deg 0% 88%), hsl(211deg 18% 25%))"
+  },
+  "--color-background-recent-view-row": {
+   "base": "var(--color-background-inbox-row)"
+  },
+  "--color-background-recent-view-row-hover": {
+   "base": "var(--color-background-inbox-row-hover)"
+  },
+  "--color-background-recent-view-table-thead-sort-header": {
+   "base": "light-dark(hsl(229deg 9% 36% / 7%), hsl(230deg 9% 60% / 14%))"
+  },
+  "--color-background-recent-view-table-thead-th": {
+   "base": "light-dark(hsl(0deg 0% 97%), hsl(0deg 0% 17%))"
+  },
+  "--color-background-rendered-markdown-thead": {
+   "base": "light-dark(hsl(0deg 0% 93%), hsl(0deg 0% 0% / 50%))"
+  },
+  "--color-background-search": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 17%))"
+  },
+  "--color-background-search-collapsed": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 20%))"
+  },
+  "--color-background-search-option-hover": {
+   "base": "light-dark(hsl(0deg 0% 94%), hsl(0deg 0% 20%))"
+  },
+  "--color-background-settings-plus-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-sidebar-action-heading-hover": {
+   "base": "var(--color-background-navigation-item-hover)"
+  },
+  "--color-background-sidebar-action-hover": {
+   "base": "light-dark(hsl(240deg 100% 93%), hsl(240deg 25% 35%))"
+  },
+  "--color-background-stream-email": {
+   "base": "light-dark(hsl(0deg 0% 98%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-stream-message-content": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 13.5%))"
+  },
+  "--color-background-success-banner": {
+   "base": "light-dark(hsl(147deg 43% 92%), hsl(146deg 90% 7%))"
+  },
+  "--color-background-success-icon-button-square-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(144deg 84% 22%) 12%, transparent), color-mix(in oklch, hsl(139deg 54% 40%) 17%, transparent))"
+  },
+  "--color-background-success-icon-button-square-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(144deg 84% 22%) 8%, transparent), color-mix(in oklch, hsl(139deg 54% 40%) 12%, transparent))"
+  },
+  "--color-background-success-main-view-banner": {
+   "base": "light-dark(hsl(147deg 43% 92%), hsl(147deg 100% 8%))"
+  },
+  "--color-background-success-main-view-banner-action-button": {
+   "base": "light-dark(hsl(147deg 57% 25% / 10%), hsl(147deg 51% 55% / 10%))"
+  },
+  "--color-background-success-main-view-banner-action-button-active": {
+   "base": "light-dark(hsl(147deg 57% 25% / 15%), hsl(147deg 51% 55% / 20%))"
+  },
+  "--color-background-success-main-view-banner-action-button-hover": {
+   "base": "light-dark(hsl(147deg 57% 25% / 12%), hsl(147deg 51% 55% / 15%))"
+  },
+  "--color-background-success-solid-action-button": {
+   "base": "light-dark(hsl(146deg 90% 27%), hsl(144deg 84% 22%))"
+  },
+  "--color-background-success-solid-action-button-active": {
+   "base": "hsl(144deg 84% 22%)"
+  },
+  "--color-background-success-solid-action-button-hover": {
+   "base": "hsl(145deg 87% 25%)"
+  },
+  "--color-background-success-subtle-action-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(146deg 90% 27%) 13%, transparent), color-mix(in oklch, hsl(138deg 46% 47%) 12%, transparent))"
+  },
+  "--color-background-success-subtle-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(146deg 90% 27%) 23%, transparent), color-mix(in oklch, hsl(138deg 46% 47%) 12%, transparent))"
+  },
+  "--color-background-success-subtle-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(146deg 90% 27%) 18%, transparent), color-mix(in oklch, hsl(138deg 46% 47%) 17%, transparent))"
+  },
+  "--color-background-success-text-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(144deg 84% 22%) 12%, transparent), color-mix(in oklch, hsl(139deg 54% 40%) 17%, transparent))"
+  },
+  "--color-background-success-text-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(144deg 84% 22%) 8%, transparent), color-mix(in oklch, hsl(139deg 54% 40%) 12%, transparent))"
+  },
+  "--color-background-tab-picker-container": {
+   "base": "light-dark(hsl(0deg 0% 0% / 7%), hsl(0deg 0% 0% / 30%))"
+  },
+  "--color-background-tab-picker-selected-tab": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 100% / 7%))"
+  },
+  "--color-background-tab-picker-tab-option-active": {
+   "base": "light-dark(hsl(0deg 0% 100% / 35%), hsl(0deg 0% 100% / 3%))"
+  },
+  "--color-background-tab-picker-tab-option-hover": {
+   "base": "light-dark(hsl(0deg 0% 100% / 60%), hsl(0deg 0% 100% / 5%))"
+  },
+  "--color-background-tab-switcher-ind-tab": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-tab-switcher-ind-tab-selected": {
+   "base": "light-dark(hsl(0deg 0% 53%), hsl(0deg 0% 0% / 50%))"
+  },
+  "--color-background-table-header": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0%))"
+  },
+  "--color-background-table-header-sortable-hover": {
+   "base": "light-dark(hsl(0deg 0% 95%), hsl(211deg 29% 14%))"
+  },
+  "--color-background-tbody-th-odd": {
+   "base": "light-dark(transparent, hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-text-direct-mention": {
+   "base": "light-dark(hsl(240deg 70% 70% / 20%), hsl(240deg 52% 60% / 25%))"
+  },
+  "--color-background-text-group-mention": {
+   "base": "light-dark(hsl(183deg 60% 45% / 18%), hsl(183deg 52% 40% / 20%))"
+  },
+  "--color-background-text-hover-direct-mention": {
+   "base": "light-dark(hsl(240deg 70% 70% / 30%), hsl(240deg 52% 60% / 45%))"
+  },
+  "--color-background-text-hover-group-mention": {
+   "base": "light-dark(hsl(183deg 60% 45% / 30%), hsl(183deg 52% 40% / 30%))"
+  },
+  "--color-background-tip": {
+   "base": "light-dark(hsl(46deg 63% 95%), hsl(46deg 28% 38% / 27%))"
+  },
+  "--color-background-tippy-box": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(0deg 0% 0%))"
+  },
+  "--color-background-todo-checkbox-checked": {
+   "base": "light-dark(hsl(156deg 41% 40%), hsl(185deg 40% 45%))"
+  },
+  "--color-background-todo-checkbox-hover": {
+   "base": "light-dark(transparent, hsl(185deg 20% 20%))"
+  },
+  "--color-background-unread-counter": {
+   "base": "var(--color-background-unread-counter-prominent)"
+  },
+  "--color-background-unread-counter-dot": {
+   "base": "light-dark(hsl(240deg 30% 40%), hsl(240deg 35% 68%))"
+  },
+  "--color-background-unread-counter-no-alpha": {
+   "base": "light-dark(color-mix(in srgb, hsl(240deg 10% 50%) 20%, hsl(0deg 0% 94%)), color-mix(in srgb, hsl(240deg 10% 50%) 35%, hsl(0deg 0% 11%)))"
+  },
+  "--color-background-unread-counter-normal": {
+   "base": "light-dark(hsl(240deg 10% 50% / 20%), hsl(240deg 10% 50% / 35%))"
+  },
+  "--color-background-unread-counter-prominent": {
+   "base": "light-dark(hsl(240deg 10% 50% / 70%), hsl(240deg 18.37% 34.42%))"
+  },
+  "--color-background-unread-counter-quiet": {
+   "base": "transparent"
+  },
+  "--color-background-user-pill": {
+   "base": "light-dark(hsl(0deg 0% 100% / 85%), hsl(0deg 0% 0% / 40%))"
+  },
+  "--color-background-warning-banner": {
+   "base": "light-dark(hsl(50deg 75% 92%), hsl(50deg 100% 10%))"
+  },
+  "--color-background-warning-icon-button-square-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(37deg 94% 34%) 14%, transparent), color-mix(in oklch, hsl(39deg 88% 42%) 17%, transparent))"
+  },
+  "--color-background-warning-icon-button-square-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(37deg 94% 34%) 10%, transparent), color-mix(in oklch, hsl(39deg 88% 42%) 12%, transparent))"
+  },
+  "--color-background-warning-main-view-banner": {
+   "base": "light-dark(hsl(50deg 75% 92%), hsl(53deg 100% 11%))"
+  },
+  "--color-background-warning-main-view-banner-action-button": {
+   "base": "light-dark(hsl(38deg 44% 27% / 10%), hsl(50deg 45% 61% / 10%))"
+  },
+  "--color-background-warning-main-view-banner-action-button-active": {
+   "base": "light-dark(hsl(38deg 44% 27% / 15%), hsl(50deg 45% 61% / 20%))"
+  },
+  "--color-background-warning-main-view-banner-action-button-hover": {
+   "base": "light-dark(hsl(38deg 44% 27% / 12%), hsl(50deg 45% 61% / 15%))"
+  },
+  "--color-background-warning-solid-action-button": {
+   "base": "light-dark(hsl(40deg 99% 62%), hsl(39deg 89% 45%))"
+  },
+  "--color-background-warning-solid-action-button-active": {
+   "base": "light-dark(hsl(41deg 98% 46%), hsl(39deg 89% 45%))"
+  },
+  "--color-background-warning-solid-action-button-hover": {
+   "base": "light-dark(hsl(40deg 94% 56%), hsl(41deg 98% 46%))"
+  },
+  "--color-background-warning-subtle-action-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(41deg 98% 46%) 18%, transparent), color-mix(in oklch, hsl(39deg 89% 45%) 12%, transparent))"
+  },
+  "--color-background-warning-subtle-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(41deg 98% 46%) 28%, transparent), color-mix(in oklch, hsl(39deg 89% 45%) 12%, transparent))"
+  },
+  "--color-background-warning-subtle-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(41deg 98% 46%) 23%, transparent), color-mix(in oklch, hsl(39deg 89% 45%) 17%, transparent))"
+  },
+  "--color-background-warning-text-action-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(37deg 94% 34%) 14%, transparent), color-mix(in oklch, hsl(39deg 88% 42%) 17%, transparent))"
+  },
+  "--color-background-warning-text-action-button-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(37deg 94% 34%) 10%, transparent), color-mix(in oklch, hsl(39deg 88% 42%) 12%, transparent))"
+  },
+  "--color-background-white-box": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-widget-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-widget-input": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(225deg 6% 10%))"
+  },
+  "--color-background-zulip-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-background-zulip-button-active": {
+   "base": "light-dark(hsl(0deg 0% 95%), var(--color-background-zulip-button-hover))"
+  },
+  "--color-background-zulip-button-disabled": {
+   "base": "light-dark(hsl(0deg 0% 93%), var(--color-background-zulip-button))"
+  },
+  "--color-background-zulip-button-hover": {
+   "base": "light-dark(var(--color-background-zulip-button), hsl(0deg 0% 0% / 15%))"
+  },
+  "--color-border-add-subscription-button-focus": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(0deg 0% 67%))"
+  },
+  "--color-border-brand-banner": {
+   "base": "light-dark(color-mix(in oklch, hsl(254deg 60% 50%) 40%, transparent), color-mix(in oklch, hsl(253deg 70% 89%) 40%, transparent))"
+  },
+  "--color-border-compose-content": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 40%))"
+  },
+  "--color-border-compose-new-message-button": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-compose-new-message-button-active": {
+   "base": "light-dark(hsl(0deg 0% 60%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-compose-new-message-button-hover": {
+   "base": "light-dark(hsl(0deg 0% 60%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-danger-banner": {
+   "base": "light-dark(color-mix(in oklch, hsl(3deg 57% 33%) 40%, transparent), color-mix(in oklch, hsl(3deg 73% 74%) 40%, transparent))"
+  },
+  "--color-border-dropdown-widget": {
+   "base": "light-dark(hsl(0deg 0% 0% / 40%), hsl(0deg 0% 0%))"
+  },
+  "--color-border-dropdown-widget-button": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-emoji-picker-emoji-reacted": {
+   "base": "light-dark(hsl(195deg 52% 79%), hsl(0deg 0% 0% / 90%))"
+  },
+  "--color-border-emoji-picker-tippy-arrow": {
+   "base": "light-dark(hsl(0deg 0% 93%), hsl(211.58deg 33.33% 11.18%))"
+  },
+  "--color-border-error-main-view-banner": {
+   "base": "light-dark(hsl(3deg 57% 33% / 40%), hsl(3deg 73% 74% / 40%))"
+  },
+  "--color-border-inbox-folder-component": {
+   "base": "hsl(0deg 0% 0% / 13%)"
+  },
+  "--color-border-inbox-search": {
+   "base": "light-dark(hsl(229.09deg 21.57% 10% / 30%), hsl(0deg 0% 100% / 20%))"
+  },
+  "--color-border-inbox-search-focus": {
+   "base": "light-dark(hsl(229.09deg 21.57% 10% / 80%), hsl(0deg 0% 100% / 50%))"
+  },
+  "--color-border-inbox-search-hover": {
+   "base": "light-dark(hsl(229.09deg 21.57% 10% / 60%), hsl(0deg 0% 100% / 40%))"
+  },
+  "--color-border-info-banner": {
+   "base": "light-dark(color-mix(in oklch, hsl(204deg 49% 29%) 40%, transparent), color-mix(in oklch, hsl(205deg 58% 69%) 40%, transparent))"
+  },
+  "--color-border-info-main-view-banner": {
+   "base": "light-dark(hsl(204deg 49% 29% / 40%), hsl(205deg 58% 69% / 40%))"
+  },
+  "--color-border-input-pill-image": {
+   "base": "light-dark(hsl(237deg 68% 94% / 50%), hsl(240deg 65% 60% / 60%))"
+  },
+  "--color-border-legacy-input": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-legacy-input-focus": {
+   "base": "light-dark(hsl(206deg 80% 62% / 80%), hsl(0deg 0% 0% / 90%))"
+  },
+  "--color-border-manage-profile-footer": {
+   "base": "light-dark(hsl(0deg 0% 87%), hsl(0deg 0% 100% / 20%))"
+  },
+  "--color-border-message-group-spacer-line": {
+   "base": "light-dark(color-mix(in oklch, hsl(0deg 0% 0%) 15%, transparent), color-mix(in oklch, hsl(0deg 0% 100%) 15%, transparent))"
+  },
+  "--color-border-modal": {
+   "base": "light-dark(hsl(0deg 0% 55%), color-mix(in oklch, hsl(0deg 0% 100%) 15%, transparent))"
+  },
+  "--color-border-modal-bar": {
+   "base": "light-dark(hsl(0deg 0% 76%), color-mix(in oklch, hsl(0deg 0% 100%) 12%, transparent))"
+  },
+  "--color-border-neutral-banner": {
+   "base": "light-dark(color-mix(in oklch, hsl(240deg 2% 30%) 40%, transparent), color-mix(in oklch, hsl(240deg 7% 66%) 40%, transparent))"
+  },
+  "--color-border-personal-menu-avatar": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 100% / 20%))"
+  },
+  "--color-border-pill-container": {
+   "base": "light-dark(hsl(0deg 0% 0% / 15%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-poll-vote": {
+   "base": "light-dark(hsl(156deg 28% 70%), hsl(185deg 35% 35%))"
+  },
+  "--color-border-poll-vote-focus": {
+   "base": "light-dark(hsl(156deg 30% 50%), hsl(185deg 40% 50%))"
+  },
+  "--color-border-poll-vote-hover": {
+   "base": "light-dark(hsl(156deg 30% 50%), hsl(185deg 40% 40%))"
+  },
+  "--color-border-popover-hotkey-hint": {
+   "base": "light-dark(hsl(0deg 0% 40% / 50%), hsl(0deg 0% 65% / 50%))"
+  },
+  "--color-border-popover-menu": {
+   "base": "light-dark(hsl(0deg 0% 0% / 40%), hsl(0deg 0% 0%))"
+  },
+  "--color-border-popover-menu-separator": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 40%))"
+  },
+  "--color-border-recent-filters-button-disabled": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0%))"
+  },
+  "--color-border-recent-view-table": {
+   "base": "var(--color-border-inbox-folder-component)"
+  },
+  "--color-border-rendered-checkbox": {
+   "base": "light-dark(hsl(0deg 0% 0% / 60%), hsl(0deg 0% 100% / 40%))"
+  },
+  "--color-border-rendered-markdown-table": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 33%))"
+  },
+  "--color-border-settings-plus-button": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-sidebar": {
+   "base": "light-dark(hsl(0deg 0% 87%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-border-sidebar-subheader": {
+   "base": "light-dark(hsl(0deg 0% 0% / 15%), hsl(0deg 0% 100% / 15%))"
+  },
+  "--color-border-success-banner": {
+   "base": "light-dark(color-mix(in oklch, hsl(147deg 57% 25%) 40%, transparent), color-mix(in oklch, hsl(149deg 48% 52%) 40%, transparent))"
+  },
+  "--color-border-success-main-view-banner": {
+   "base": "light-dark(hsl(147deg 57% 25% / 40%), hsl(149deg 48% 52% / 40%))"
+  },
+  "--color-border-tab-switcher-ind-tab": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-tab-switcher-ind-tab-disabled": {
+   "base": "light-dark(hsl(0deg 0% 87%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-tab-switcher-ind-tab-selected": {
+   "base": "light-dark(hsl(0deg 0% 47%), hsl(0deg 0% 0% / 90%))"
+  },
+  "--color-border-table-bordered": {
+   "base": "light-dark(hsl(0deg 0% 87%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-border-table-striped": {
+   "base": "light-dark(hsl(0deg 0% 87%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-border-table-subscriber-list": {
+   "base": "light-dark(hsl(0deg 0% 87%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-border-tip": {
+   "base": "light-dark(hsl(49deg 20% 84%), hsl(49deg 38% 46%))"
+  },
+  "--color-border-todo-checkbox": {
+   "base": "light-dark(hsl(156deg 28% 70%), color-mix(in oklch, hsl(185deg 40% 45%) 70%, transparent))"
+  },
+  "--color-border-todo-checkbox-checked": {
+   "base": "light-dark(hsl(156deg 41% 40%), hsl(185deg 40% 45%))"
+  },
+  "--color-border-todo-checkbox-hover": {
+   "base": "light-dark(hsl(156deg 30% 50%), hsl(185deg 40% 35%))"
+  },
+  "--color-border-unread-counter": {
+   "base": "light-dark(var(--color-background-unread-counter), hsl(105deg 2% 50%))"
+  },
+  "--color-border-unread-counter-popover-menu": {
+   "base": "light-dark(inherit, var(--color-border-unread-counter))"
+  },
+  "--color-border-user-profile-list-container": {
+   "base": "light-dark(hsl(0deg 0% 0% / 35%), hsl(0deg 0% 100% / 30%))"
+  },
+  "--color-border-user-profile-table": {
+   "base": "light-dark(hsl(0deg 0% 87%), hsl(0deg 0% 0% / 40%))"
+  },
+  "--color-border-warning-banner": {
+   "base": "light-dark(color-mix(in oklch, hsl(38deg 44% 27%) 40%, transparent), color-mix(in oklch, hsl(44deg 44% 66%) 40%, transparent))"
+  },
+  "--color-border-warning-main-view-banner": {
+   "base": "light-dark(hsl(38deg 44% 27% / 40%), hsl(38deg 44% 60% / 40%))"
+  },
+  "--color-border-zulip-button": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-border-zulip-button-interactive": {
+   "base": "light-dark(hsl(0deg 0% 60%), var(--color-border-zulip-button))"
+  },
+  "--color-box-shadow-animated-purple-button-focus": {
+   "base": "light-dark(hsl(235deg 18% 7%), hsl(0deg 0% 100% / 66.6%))"
+  },
+  "--color-box-shadow-emoji-picker-emoji-focus": {
+   "base": "light-dark(transparent, hsl(0deg 0% 98%))"
+  },
+  "--color-box-shadow-inbox-search-focus": {
+   "base": "light-dark(hsl(228deg 9.8% 20% / 30%), hsl(0deg 0% 100% / 40%))"
+  },
+  "--color-box-shadow-input-focus": {
+   "base": "light-dark(color-mix(in oklch, hsl(228deg 10% 20%) 30%, transparent), color-mix(in oklch, hsl(0deg 0% 100%) 40%, transparent))"
+  },
+  "--color-buddy-list-avatar-loading": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 100% / 10%))"
+  },
+  "--color-buddy-list-highlighted-user": {
+   "base": "var(--color-background-hover-narrow-filter)"
+  },
+  "--color-close-deactivated-user-pill": {
+   "base": "light-dark(hsl(4deg 75% 53%), hsl(7deg 100% 74%))"
+  },
+  "--color-compose-box-background": {
+   "base": "light-dark(hsl(232deg 30% 92%), hsl(228deg 11% 17%))"
+  },
+  "--color-compose-chevron-arrow": {
+   "base": "hsl(0deg 0% 58%)"
+  },
+  "--color-compose-collapsed-reply-button-area-background": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-compose-collapsed-reply-button-area-background-interactive": {
+   "base": "light-dark(var(--color-compose-collapsed-reply-button-area-background), hsl(0deg 0% 0% / 15%))"
+  },
+  "--color-compose-collapsed-reply-button-area-border": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-compose-collapsed-reply-button-area-border-interactive": {
+   "base": "light-dark(hsl(0deg 0% 60%), var(--color-compose-collapsed-reply-button-area-border))"
+  },
+  "--color-compose-control-button-background-hover": {
+   "base": "light-dark(hsl(0deg 0% 0% / 5%), hsl(0deg 0% 100% / 5%))"
+  },
+  "--color-compose-embedded-button-background": {
+   "base": "transparent"
+  },
+  "--color-compose-embedded-button-background-hover": {
+   "base": "light-dark(hsl(231deg 100% 90% / 50%), hsl(235deg 100% 70% / 11%))"
+  },
+  "--color-compose-embedded-button-background-interactive": {
+   "base": "light-dark(hsl(231deg 100% 90% / 90%), hsl(235deg 100% 70% / 20%))"
+  },
+  "--color-compose-embedded-button-text-color": {
+   "base": "light-dark(hsl(231deg 20% 46%), hsl(231deg 30% 65%))"
+  },
+  "--color-compose-embedded-button-text-color-hover": {
+   "base": "light-dark(hsl(231deg 20% 30%), hsl(231deg 30% 70%))"
+  },
+  "--color-compose-focus-ring": {
+   "base": "light-dark(var(--color-outline-focus), hsl(0deg 0% 67%))"
+  },
+  "--color-compose-formatting-button-divider": {
+   "base": "light-dark(hsl(0deg 0% 75%), hsl(236deg 33% 90% / 25%))"
+  },
+  "--color-compose-message-content-background": {
+   "base": "light-dark(hsl(0deg 0% 100%), color-mix(in srgb, var(--color-compose-box-background), hsl(0deg 0% 0%) 20%))"
+  },
+  "--color-compose-message-content-background-approaching-limit": {
+   "base": "light-dark(hsl(50deg 75% 92%), hsl(50deg 75% 12%))"
+  },
+  "--color-compose-message-content-background-over-limit": {
+   "base": "light-dark(hsl(3deg 35% 90%), hsl(3deg 50% 12%))"
+  },
+  "--color-compose-recipient-box-background-color": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 20%))"
+  },
+  "--color-compose-recipient-box-border-color": {
+   "base": "light-dark(color-mix(in srgb, hsl(0deg 0% 0%) 10%, hsl(232deg 20% 92%)), hsl(0deg 0% 0% / 80%))"
+  },
+  "--color-compose-recipient-box-has-focus": {
+   "base": "light-dark(hsl(0deg 0% 57%), hsl(0deg 0% 100% / 27%))"
+  },
+  "--color-compose-recipient-box-hover": {
+   "base": "light-dark(hsl(0deg 0% 69%), hsl(0deg 0% 100% / 12%))"
+  },
+  "--color-compose-recipient-box-text-color": {
+   "base": "inherit"
+  },
+  "--color-compose-scroll-icon": {
+   "base": "hsl(0deg 0% 50%)"
+  },
+  "--color-compose-send-button-background": {
+   "base": "hsl(240deg 96% 68%)"
+  },
+  "--color-compose-send-button-background-interactive": {
+   "base": "hsl(240deg 41% 50%)"
+  },
+  "--color-compose-send-button-focus-border": {
+   "base": "hsl(232deg 20% 10%)"
+  },
+  "--color-compose-send-button-focus-shadow": {
+   "base": "light-dark(hsl(230deg 100% 20%), hsl(0deg 0% 100% / 80%))"
+  },
+  "--color-compose-send-button-icon-color": {
+   "base": "hsl(0deg 0% 100%)"
+  },
+  "--color-compose-send-control-button": {
+   "base": "light-dark(hsl(240deg 30% 50% / 95%), hsl(240deg 30% 70%))"
+  },
+  "--color-compose-send-control-button-background": {
+   "base": "transparent"
+  },
+  "--color-compose-send-control-button-background-interactive": {
+   "base": "light-dark(hsl(240deg 100% 30% / 5%), hsl(235deg 100% 70% / 11%))"
+  },
+  "--color-compose-send-control-button-focus-shadow": {
+   "base": "var(--color-compose-send-button-focus-shadow)"
+  },
+  "--color-compose-send-control-button-interactive": {
+   "base": "light-dark(hsl(240deg 30% 50%), var(--color-compose-send-control-button))"
+  },
+  "--color-composebox-button": {
+   "base": "light-dark(hsl(0deg 100% 0% / 55%), hsl(0deg 100% 100% / 55%))"
+  },
+  "--color-composebox-button-background": {
+   "base": "light-dark(hsl(0deg 100% 100% / 60%), hsl(231deg 8% 13.5% / 80%))"
+  },
+  "--color-composebox-button-background-hover": {
+   "base": "light-dark(hsl(0deg 0% 95%), hsl(231deg 12% 18%))"
+  },
+  "--color-composebox-button-hover": {
+   "base": "var(--color-text-default)"
+  },
+  "--color-copy-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 70%, transparent), color-mix(in oklch, hsl(229deg 10% 70%) 70%, transparent))"
+  },
+  "--color-copy-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 70%, transparent), color-mix(in oklch, hsl(229deg 10% 70%) 70%, transparent))"
+  },
+  "--color-copy-button-hover": {
+   "base": "light-dark(var(--grey-600), var(--grey-300))"
+  },
+  "--color-copy-button-square-active": {
+   "base": "light-dark(var(--grey-600), var(--grey-300))"
+  },
+  "--color-copy-button-square-bg-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 11%, transparent), color-mix(in oklch, hsl(229deg 9% 60%) 18%, transparent))"
+  },
+  "--color-copy-button-square-bg-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 7%, transparent), color-mix(in oklch, hsl(230deg 9% 60%) 14%, transparent))"
+  },
+  "--color-copy-button-success": {
+   "base": "light-dark(var(--green-500), var(--green-300))"
+  },
+  "--color-current-setting-dropdown-item": {
+   "base": "light-dark(var(--purple-700), var(--purple-300))"
+  },
+  "--color-date": {
+   "base": "light-dark(hsl(0deg 0% 15% / 75%), hsl(0deg 0% 100% / 75%))"
+  },
+  "--color-dropdown-item": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(0deg 0% 75%))"
+  },
+  "--color-dropdown-item-link-underline": {
+   "base": "light-dark(hsl(0deg 0% 20% 60%), hsl(0deg 0% 75% 60%))"
+  },
+  "--color-error-main-view-banner": {
+   "base": "light-dark(hsl(4deg 58% 33%), hsl(3deg 73% 80%))"
+  },
+  "--color-error-main-view-banner-action-button": {
+   "base": "light-dark(inherit, hsl(3deg 73% 74%))"
+  },
+  "--color-error-main-view-banner-close-button": {
+   "base": "light-dark(hsl(4deg 58% 33% / 50%), hsl(3deg 73% 74% / 50%))"
+  },
+  "--color-error-main-view-banner-close-button-active": {
+   "base": "light-dark(hsl(4deg 58% 33% / 75%), hsl(3deg 73% 74% / 75%))"
+  },
+  "--color-error-main-view-banner-close-button-hover": {
+   "base": "light-dark(hsl(4deg 58% 33%), hsl(3deg 73% 74%))"
+  },
+  "--color-exit-button-background": {
+   "base": "hsl(226deg 1% 42% / 20%)",
+   "dark": "hsl(226deg 1% 30% / 50%)"
+  },
+  "--color-exit-button-background-interactive": {
+   "base": "hsl(226deg 1% 42% / 27%)",
+   "dark": "hsl(226deg 1% 30% / 65%)"
+  },
+  "--color-exit-button-border": {
+   "base": "hsl(300deg 2% 11% / 30%)"
+  },
+  "--color-exit-button-text": {
+   "base": "hsl(0deg 0% 0%)",
+   "dark": "hsl(0deg 0% 100%)"
+  },
+  "--color-failed-message-send-icon": {
+   "base": "hsl(3.88deg 98.84% 66.27%)"
+  },
+  "--color-fill-hover-copy-icon": {
+   "base": "hsl(200deg 100% 40%)"
+  },
+  "--color-fill-user-invite-copy-icon": {
+   "base": "light-dark(hsl(0deg 0% 46.7%), hsl(236deg 33% 90%))"
+  },
+  "--color-focus-outline-deactivated-user-pill": {
+   "base": "light-dark(hsl(4deg 75% 53%), hsl(0deg 0% 100% / 70%))"
+  },
+  "--color-focus-outline-input-pill": {
+   "base": "light-dark(hsl(240deg 50% 50%), hsl(0deg 0% 100% / 60%))"
+  },
+  "--color-folder-header": {
+   "base": "light-dark(hsl(216deg 43% 20%), hsl(216deg 50% 75%))"
+  },
+  "--color-gear-menu-blue-text": {
+   "base": "light-dark(hsl(217deg 100% 50%), hsl(217deg 100% 65%))"
+  },
+  "--color-gear-menu-lighter-text": {
+   "base": "light-dark(hsl(0deg 0% 40%), hsl(0deg 0% 50%))"
+  },
+  "--color-header-button-focus": {
+   "base": "light-dark(hsl(0deg 0% 0% / 8%), hsl(0deg 0% 100% / 7%))"
+  },
+  "--color-header-button-focus-no-alpha": {
+   "base": "light-dark(color-mix(in srgb, hsl(0deg 0% 0%) 8%, hsl(0deg 0% 97%)), color-mix(in srgb, hsl(0deg 0% 100%) 7%, hsl(0deg 0% 13%)))"
+  },
+  "--color-header-button-hover": {
+   "base": "light-dark(hsl(0deg 0% 0% / 5%), hsl(0deg 0% 100% / 4%))"
+  },
+  "--color-header-button-hover-no-alpha": {
+   "base": "light-dark(color-mix(in srgb, hsl(0deg 0% 0%) 5%, hsl(0deg 0% 97%)), color-mix(in srgb, hsl(0deg 0% 100%) 4%, hsl(0deg 0% 13%)))"
+  },
+  "--color-hotkey-hint": {
+   "base": "light-dark(hsl(227deg 78% 59%), hsl(225deg 100% 84%))"
+  },
+  "--color-hovered-gif-in-grid-picker": {
+   "base": "light-dark(hsl(217deg 75% 59% / 50%), hsl(217deg 95% 59% / 60%))"
+  },
+  "--color-icon-bot": {
+   "base": "light-dark(hsl(180deg 8% 65% / 100%), hsl(180deg 5% 50% / 100%))"
+  },
+  "--color-icon-purple": {
+   "base": "hsl(240deg 35% 60%)"
+  },
+  "--color-icon-search-inbox": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-icons-inbox": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-inbox-row-chevron": {
+   "base": "light-dark(#535663, #aaadba)"
+  },
+  "--color-inbox-search-text": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 95%))"
+  },
+  "--color-info-density-button-hover-background": {
+   "base": "light-dark(hsl(229deg 9% 36% / 7%), hsl(229deg 10% 50% / 30%))"
+  },
+  "--color-info-density-button-icon": {
+   "base": "light-dark(hsl(229deg 9% 36%), hsl(0deg 0% 100% / 80%))"
+  },
+  "--color-info-density-control-border": {
+   "base": "light-dark(hsl(0deg 0% 0% / 20%), hsl(0deg 0% 90% / 20%))"
+  },
+  "--color-info-main-view-banner": {
+   "base": "light-dark(hsl(204deg 49% 29%), hsl(205deg 58% 80%))"
+  },
+  "--color-info-main-view-banner-action-button": {
+   "base": "light-dark(inherit, hsl(205deg 58% 69%))"
+  },
+  "--color-info-main-view-banner-close-button": {
+   "base": "light-dark(hsl(204deg 49% 29% / 50%), hsl(205deg 58% 69% / 50%))"
+  },
+  "--color-info-main-view-banner-close-button-active": {
+   "base": "light-dark(hsl(204deg 49% 29% / 75%), hsl(205deg 58% 69% / 75%))"
+  },
+  "--color-info-main-view-banner-close-button-hover": {
+   "base": "light-dark(hsl(204deg 49% 29%), hsl(205deg 58% 69%))"
+  },
+  "--color-inner-shadow-action-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(0deg 0% 0%) 20%, transparent), color-mix(in oklch, hsl(0deg 0% 100%) 21%, transparent))"
+  },
+  "--color-input-pill-close": {
+   "base": "light-dark(hsl(240deg 60% 65%), hsl(240deg 50% 74%))"
+  },
+  "--color-invalid-input-border": {
+   "base": "light-dark(hsl(3deg 57% 33%), hsl(3deg 73% 74%))"
+  },
+  "--color-invalid-input-box-shadow": {
+   "base": "light-dark(hsl(3deg 57% 33%), hsl(3deg 73% 74%))"
+  },
+  "--color-kbd-background": {
+   "base": "light-dark(hsl(0deg 0% 98%), hsl(211deg 29% 14%))"
+  },
+  "--color-kbd-border": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(211deg 29% 14%))"
+  },
+  "--color-kbd-enter-sends": {
+   "base": "light-dark(hsl(0deg 0% 40%), hsl(236deg 33% 90%))"
+  },
+  "--color-kbd-text": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(236deg 33% 90%))"
+  },
+  "--color-left-sidebar-direct-messages-bottom-divider": {
+   "base": "light-dark(hsl(0deg 0% 0% / 15%), hsl(0deg 0% 100% / 15%))"
+  },
+  "--color-left-sidebar-dm-partners-icon": {
+   "base": "light-dark(hsl(240deg 30% 60%), hsl(240deg 35% 58%))"
+  },
+  "--color-left-sidebar-follow-icon-hover": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-left-sidebar-inner-box-shadow": {
+   "base": "light-dark(hsl(0deg 0% 0% / 20%), hsl(0deg 0% 0% / 80%))"
+  },
+  "--color-left-sidebar-middle-box-shadow": {
+   "base": "var(--color-background)"
+  },
+  "--color-left-sidebar-middle-box-shadow-hover": {
+   "base": "light-dark(hsl(244deg 36% 91%), hsl(240deg 19% 24%))"
+  },
+  "--color-left-sidebar-navigation-icon": {
+   "base": "light-dark(hsl(240deg 30% 40%), hsl(240deg 35% 68%))"
+  },
+  "--color-left-sidebar-outer-box-shadow": {
+   "base": "light-dark(hsl(0deg 0% 94% / 20%), hsl(0deg 0% 11% / 30%))"
+  },
+  "--color-left-sidebar-outer-box-shadow-hover": {
+   "base": "light-dark(hsl(240deg 100% 50% / 7%), hsl(240deg 100% 75% / 20%))"
+  },
+  "--color-limit-indicator": {
+   "base": "light-dark(hsl(38deg 100% 36%), hsl(38deg 100% 70%))"
+  },
+  "--color-limit-indicator-over-limit": {
+   "base": "light-dark(hsl(3deg 80% 40%), hsl(3deg 80% 60%))"
+  },
+  "--color-main-view-banner-action-link": {
+   "base": "light-dark(var(--color-text-generic-link), hsl(200deg 100% 50%))"
+  },
+  "--color-markdown-code-background": {
+   "base": "light-dark(hsl(0deg 0% 0% / 6%), hsl(0deg 0% 100% / 8%))"
+  },
+  "--color-markdown-code-background-mentions": {
+   "base": "light-dark(hsl(0deg 0% 0% / 7%), var(--color-markdown-code-background))"
+  },
+  "--color-markdown-code-link": {
+   "base": "var(--color-markdown-link)"
+  },
+  "--color-markdown-code-link-hover": {
+   "base": "var(--color-markdown-link-hover)"
+  },
+  "--color-markdown-code-text": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100% / 85%))"
+  },
+  "--color-markdown-link": {
+   "base": "light-dark(hsl(200deg 100% 40%), var(--color-text-generic-link))"
+  },
+  "--color-markdown-link-hover": {
+   "base": "light-dark(hsl(200deg 100% 25%), var(--color-text-generic-link-interactive))"
+  },
+  "--color-markdown-pre-background": {
+   "base": "light-dark(hsl(0deg 0% 0% / 4%), hsl(0deg 0% 100% / 4%))"
+  },
+  "--color-markdown-pre-background-mentions": {
+   "base": "light-dark(hsl(0deg 0% 0% / 4%), hsl(0deg 0% 100% / 5%))"
+  },
+  "--color-markdown-pre-border": {
+   "base": "transparent"
+  },
+  "--color-markdown-pre-border-mentions": {
+   "base": "light-dark(transparent, var(--color-markdown-pre-border))"
+  },
+  "--color-markdown-pre-text": {
+   "base": "var(--color-markdown-code-text)"
+  },
+  "--color-masked-unread-marker": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 30%))"
+  },
+  "--color-message-action-interactive": {
+   "base": "light-dark(hsl(216deg 43% 20% / 100%), hsl(217deg 41% 90% / 100%))"
+  },
+  "--color-message-action-visible": {
+   "base": "light-dark(hsl(216deg 43% 20% / 50%), hsl(217deg 41% 90% / 50%))"
+  },
+  "--color-message-content-container-border": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 80%))"
+  },
+  "--color-message-content-container-border-approaching-limit": {
+   "base": "hsl(38deg 70% 50%)"
+  },
+  "--color-message-content-container-border-focus": {
+   "base": "light-dark(hsl(0deg 0% 57%), hsl(0deg 0% 100% / 27%))"
+  },
+  "--color-message-content-container-border-over-limit": {
+   "base": "hsl(0deg 76% 65%)"
+  },
+  "--color-message-edit-history-background-deleted": {
+   "base": "light-dark(hsl(7deg 90% 92%), hsl(7deg 54% 62% / 38%))"
+  },
+  "--color-message-edit-history-background-inserted": {
+   "base": "light-dark(hsl(120deg 64% 95%), hsl(120deg 64% 95% / 30%))"
+  },
+  "--color-message-edit-history-text-deleted": {
+   "base": "light-dark(hsl(0deg 100% 50%), hsl(0deg 90% 67%))"
+  },
+  "--color-message-edit-history-text-inserted": {
+   "base": "light-dark(hsl(122deg 72% 30%), hsl(122deg 100% 81%))"
+  },
+  "--color-message-formatting-controls-container": {
+   "base": "light-dark(hsl(232deg 30% 96%), hsl(0deg 0% 0% / 8%))"
+  },
+  "--color-message-header-contents-border": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-message-header-contents-border-bottom": {
+   "base": "light-dark(hsl(0deg 0% 0% / 5%), hsl(0deg 0% 0% / 50%))"
+  },
+  "--color-message-header-icon-interactive": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-message-header-icon-non-interactive": {
+   "base": "light-dark(hsl(0deg 0% 0% / 30%), hsl(0deg 0% 100% / 30%))"
+  },
+  "--color-message-list-border": {
+   "base": "light-dark(hsl(0deg 0% 0% / 16%), hsl(0deg 0% 0% / 40%))"
+  },
+  "--color-message-reaction-background": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 30%))"
+  },
+  "--color-message-reaction-background-hover": {
+   "base": "light-dark(hsl(210deg 30% 96%), hsl(0deg 0% 100% / 10%))"
+  },
+  "--color-message-reaction-background-reacted": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(0deg 0% 0% / 80%))"
+  },
+  "--color-message-reaction-border": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 100% / 15%))"
+  },
+  "--color-message-reaction-border-reacted": {
+   "base": "light-dark(hsl(0deg 0% 0% / 45%), hsl(0deg 0% 100% / 70%))"
+  },
+  "--color-message-reaction-button-background": {
+   "base": "inherit"
+  },
+  "--color-message-reaction-button-background-hover": {
+   "base": "light-dark(var(--color-message-reaction-background), var(--color-message-reaction-background-hover))"
+  },
+  "--color-message-reaction-button-border": {
+   "base": "transparent"
+  },
+  "--color-message-reaction-button-border-hover": {
+   "base": "var(--color-message-reaction-border)"
+  },
+  "--color-message-reaction-button-text": {
+   "base": "light-dark(hsl(210deg 20% 20% / 60%), var(--color-message-reaction-text))"
+  },
+  "--color-message-reaction-button-text-hover": {
+   "base": "light-dark(var(--color-message-reaction-text), var(--color-message-reaction-text-reacted))"
+  },
+  "--color-message-reaction-shadow-inner": {
+   "base": "light-dark(hsl(210deg 50% 50% / 8%), transparent)"
+  },
+  "--color-message-reaction-text": {
+   "base": "light-dark(hsl(210deg 20% 25% / 100%), hsl(0deg 0% 100% / 75%))"
+  },
+  "--color-message-reaction-text-reacted": {
+   "base": "light-dark(hsl(210deg 20% 20% / 100%), hsl(0deg 0% 100% / 85%))"
+  },
+  "--color-message-star-action": {
+   "base": "hsl(41deg 100% 47% / 100%)"
+  },
+  "--color-modal-heading-text": {
+   "base": "light-dark(hsl(0deg 0% 15%), color-mix(in oklch, hsl(0deg 0% 100%) 85%, transparent))"
+  },
+  "--color-modal-selectable-icon": {
+   "base": "light-dark(hsl(240deg 30% 40%), hsl(240deg 35% 68%))"
+  },
+  "--color-modal-selectable-icon-hover": {
+   "base": "light-dark(hsl(240deg 100% 15%), hsl(240deg 100% 90%))"
+  },
+  "--color-narrow-to-compose-recipients": {
+   "base": "light-dark(hsl(227deg 76% 64%), hsl(224deg 28% 81%))"
+  },
+  "--color-narrow-to-compose-recipients-background": {
+   "base": "light-dark(hsl(227deg 100% 70% / 25%), hsl(227deg 80% 60% / 25%))"
+  },
+  "--color-narrow-to-compose-recipients-background-hover": {
+   "base": "light-dark(hsl(227deg 100% 70% / 35%), hsl(227deg 80% 60% / 35%))"
+  },
+  "--color-narrow-to-compose-recipients-hover": {
+   "base": "light-dark(hsl(227deg 78% 59%), hsl(221deg 100% 95%))"
+  },
+  "--color-navbar-bottom-border": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 0% / 60%))"
+  },
+  "--color-navbar-icon": {
+   "base": "light-dark(hsl(240deg 20% 50%), hsl(240deg 35% 60%))"
+  },
+  "--color-navbar-spectator-low-attention-brand-button-background": {
+   "base": "transparent"
+  },
+  "--color-navbar-spectator-low-attention-brand-button-background-active": {
+   "base": "light-dark(hsl(240deg 100% 30% / 8%), hsl(240deg 56% 70% / 13%))"
+  },
+  "--color-navbar-spectator-low-attention-brand-button-background-hover": {
+   "base": "light-dark(hsl(240deg 100% 30% / 5%), hsl(240deg 56% 70% / 10%))"
+  },
+  "--color-navbar-spectator-low-attention-brand-button-text": {
+   "base": "light-dark(hsl(240deg 40% 50%), hsl(240deg 55% 72% / 100%))"
+  },
+  "--color-navbar-spectator-medium-attention-brand-button-background": {
+   "base": "light-dark(hsl(244deg 64% 47% / 10%), hsl(240deg 56% 70% / 12%))"
+  },
+  "--color-navbar-spectator-medium-attention-brand-button-background-active": {
+   "base": "light-dark(hsl(244deg 64% 47% / 18%), hsl(240deg 56% 70% / 12%))"
+  },
+  "--color-navbar-spectator-medium-attention-brand-button-background-hover": {
+   "base": "light-dark(hsl(244deg 64% 47% / 15%), hsl(240deg 56% 70% / 17%))"
+  },
+  "--color-navbar-spectator-medium-attention-brand-button-text": {
+   "base": "light-dark(hsl(240deg 40% 40% / 100%), hsl(240deg 64% 76% / 100%))"
+  },
+  "--color-outline-button-focus": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-outline-focus": {
+   "base": "hsl(215deg 47% 50%)"
+  },
+  "--color-outline-input": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 22% 10%) 30%, transparent), color-mix(in oklch, hsl(0deg 0% 100%) 20%, transparent))"
+  },
+  "--color-outline-input-focus": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 22% 10%) 80%, transparent), color-mix(in oklch, hsl(0deg 0% 100%) 50%, transparent))"
+  },
+  "--color-outline-input-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 22% 10%) 60%, transparent), color-mix(in oklch, hsl(0deg 0% 100%) 40%, transparent))"
+  },
+  "--color-outline-low-attention-input-pill": {
+   "base": "light-dark(hsl(237deg 68% 88%), hsl(240deg 65% 60% / 22%))"
+  },
+  "--color-outline-tab-picker-tab-option": {
+   "base": "light-dark(hsl(0deg 0% 0% / 30%), hsl(0deg 0% 100% / 12%))"
+  },
+  "--color-poll-names": {
+   "base": "light-dark(hsl(0deg 0% 45%), hsl(236deg 15% 70%))"
+  },
+  "--color-poll-vote": {
+   "base": "light-dark(hsl(156deg 41% 40%), hsl(185deg 35% 65%))"
+  },
+  "--color-poll-vote-focus": {
+   "base": "light-dark(hsl(156deg 41% 40%), hsl(185deg 50% 65%))"
+  },
+  "--color-poll-vote-hover": {
+   "base": "light-dark(hsl(156deg 41% 40%), hsl(185deg 50% 70%))"
+  },
+  "--color-popover-hotkey-hint": {
+   "base": "light-dark(hsl(0deg 0% 40%), hsl(0deg 0% 65%))"
+  },
+  "--color-private-message-header-border": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 48%))"
+  },
+  "--color-private-message-header-border-bottom": {
+   "base": "light-dark(hsl(0deg 0% 0% / 7%), hsl(0deg 0% 0% / 37%))"
+  },
+  "--color-realm-enable-spectator-access-link": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(236deg 33% 90%))"
+  },
+  "--color-recent-view-link": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(0deg 0% 100% / 75%))"
+  },
+  "--color-recent-view-link-unread": {
+   "base": "light-dark(hsl(0deg 0% 5%), hsl(0deg 0% 100% / 83%))"
+  },
+  "--color-recent-view-loading-spinner": {
+   "base": "light-dark(hsl(0deg 0% 27%), hsl(0deg 0% 100% / 60%))"
+  },
+  "--color-recent-view-participant-overflow-text": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-recipient-bar-controls-spinner": {
+   "dark": "hsl(0deg 0% 100%)"
+  },
+  "--color-request-progress-status-alert-text": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(236deg 33% 90%))"
+  },
+  "--color-search-box-hover-shadow": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 30%))"
+  },
+  "--color-search-dropdown-top-border": {
+   "base": "light-dark(hsl(0deg 0% 0% / 10%), hsl(0deg 0% 0% / 35%))"
+  },
+  "--color-search-icons": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 78%))"
+  },
+  "--color-search-shadow-tight": {
+   "base": "hsl(0deg 0% 0% / 10%)"
+  },
+  "--color-search-shadow-wide": {
+   "base": "hsl(0deg 0% 0% / 25%)"
+  },
+  "--color-selected-gif-in-grid-picker": {
+   "base": "light-dark(hsl(217deg 75% 59%), hsl(217deg 95% 59%))"
+  },
+  "--color-selected-message-outline": {
+   "base": "light-dark(hsl(217deg 64% 59% / 60%), hsl(217deg 64% 59% / 70%))"
+  },
+  "--color-shadow-sidebar-row-hover": {
+   "base": "light-dark(hsl(0deg 0% 0% / 30%), hsl(0deg 0% 100% / 30%))"
+  },
+  "--color-show-more-less-button-background": {
+   "base": "light-dark(hsl(240deg 44% 56% / 8%), hsl(240deg 44% 56% / 15%))"
+  },
+  "--color-show-more-less-button-background-active": {
+   "base": "light-dark(hsl(240deg 44% 56% / 20%), hsl(240deg 44% 56% / 15%))"
+  },
+  "--color-show-more-less-button-background-hover": {
+   "base": "light-dark(hsl(240deg 44% 56% / 15%), hsl(240deg 44% 56% / 25%))"
+  },
+  "--color-sidebar-action": {
+   "base": "light-dark(hsl(240deg 30% 40%), hsl(240deg 35% 68%))"
+  },
+  "--color-sidebar-action-hover": {
+   "base": "light-dark(hsl(240deg 100% 15%), hsl(240deg 100% 90%))"
+  },
+  "--color-stream-group-row-checked-icon": {
+   "base": "hsl(240deg 96% 68%)"
+  },
+  "--color-stream-group-row-checked-icon-disabled": {
+   "base": "light-dark(hsl(240deg 96% 68% / 100%), hsl(240deg 96% 68% / 50%))"
+  },
+  "--color-stream-group-row-checked-icon-hover": {
+   "base": "hsl(240deg 41% 50%)"
+  },
+  "--color-stream-group-row-plus-icon": {
+   "base": "light-dark(hsl(0deg 0% 72%), hsl(218deg 14% 33%))"
+  },
+  "--color-stream-group-row-plus-icon-disabled": {
+   "base": "light-dark(hsl(0deg 0% 87% / 100%), hsl(218deg 14% 33% / 50%))"
+  },
+  "--color-stream-group-row-plus-icon-hover": {
+   "base": "light-dark(hsl(0deg 0% 27%), hsl(230deg 11% 67%))"
+  },
+  "--color-success-main-view-banner": {
+   "base": "light-dark(hsl(147deg 57% 25%), hsl(147deg 51% 80%))"
+  },
+  "--color-success-main-view-banner-close-button": {
+   "base": "light-dark(hsl(147deg 57% 25% / 50%), hsl(147deg 51% 55% / 50%))"
+  },
+  "--color-success-main-view-banner-close-button-active": {
+   "base": "light-dark(hsl(147deg 57% 25% / 75%), hsl(147deg 51% 55% / 75%))"
+  },
+  "--color-success-main-view-banner-close-button-hover": {
+   "base": "light-dark(hsl(147deg 57% 25%), hsl(147deg 51% 55%))"
+  },
+  "--color-tab-picker-icon": {
+   "base": "light-dark(hsl(200deg 100% 40%), hsl(0deg 0% 80%))"
+  },
+  "--color-text-active-narrow-filter": {
+   "base": "light-dark(hsl(0deg 0% 15%), hsl(0deg 0% 90%))"
+  },
+  "--color-text-brand-banner": {
+   "base": "light-dark(hsl(264deg 95% 34%), hsl(244deg 96% 82%))"
+  },
+  "--color-text-brand-icon-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(255deg 54% 50%) 70%, transparent), color-mix(in oklch, hsl(246deg 96 79%) 70%, transparent))"
+  },
+  "--color-text-brand-icon-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(255deg 54% 50%) 70%, transparent), color-mix(in oklch, hsl(246deg 96% 79%) 70%, transparent))"
+  },
+  "--color-text-brand-icon-button-hover": {
+   "base": "light-dark(hsl(255deg 54% 50%), hsl(246deg 96% 79%))"
+  },
+  "--color-text-brand-icon-button-square-active": {
+   "base": "light-dark(hsl(255deg 54% 50%), hsl(246deg 96% 79%))"
+  },
+  "--color-text-brand-solid-action-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), color-mix(in oklch, hsl(0deg 0% 100%) 85%, transparent))"
+  },
+  "--color-text-brand-subtle-action-button": {
+   "base": "light-dark(hsl(264deg 95% 34%), hsl(244deg 96% 82%))"
+  },
+  "--color-text-brand-text-action-button": {
+   "base": "light-dark(hsl(255deg 54% 50%), hsl(246deg 96% 79%))"
+  },
+  "--color-text-clear-search-button": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(236deg 33% 80%))"
+  },
+  "--color-text-clear-search-button-hover": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-text-danger-banner": {
+   "base": "light-dark(hsl(359deg 94% 35%), hsl(7deg 100% 74%))"
+  },
+  "--color-text-danger-icon-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(359deg 93% 39%) 70%, transparent), color-mix(in oklch, hsl(7deg 100% 74%) 70%, transparent))"
+  },
+  "--color-text-danger-icon-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(359deg 93% 39%) 70%, transparent), color-mix(in oklch, hsl(7deg 100% 74%) 70%, transparent))"
+  },
+  "--color-text-danger-icon-button-hover": {
+   "base": "light-dark(hsl(359deg 93% 39%), hsl(7deg 100% 74%))"
+  },
+  "--color-text-danger-icon-button-square-active": {
+   "base": "light-dark(hsl(359deg 93% 39%), hsl(7deg 100% 74%))"
+  },
+  "--color-text-danger-solid-action-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), color-mix(in oklch, hsl(0deg 0% 100%) 85%, transparent))"
+  },
+  "--color-text-danger-subtle-action-button": {
+   "base": "light-dark(hsl(359deg 94% 35%), hsl(7deg 100% 74%))"
+  },
+  "--color-text-danger-text-action-button": {
+   "base": "light-dark(hsl(359deg 93% 39%), hsl(7deg 100% 74%))"
+  },
+  "--color-text-default": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(0deg 0% 87%))"
+  },
+  "--color-text-dropdown-input": {
+   "base": "light-dark(hsl(0deg 0% 13.33%), hsl(0deg 0% 95%))"
+  },
+  "--color-text-empty-list-message": {
+   "dark": "hsl(0deg 0% 67%)"
+  },
+  "--color-text-full-name": {
+   "base": "light-dark(hsl(0deg 0% 15%), hsl(0deg 0% 100%))"
+  },
+  "--color-text-generic-link": {
+   "base": "#08c"
+  },
+  "--color-text-generic-link-interactive": {
+   "base": "light-dark(#005580, hsl(200deg 79% 66%))"
+  },
+  "--color-text-info-banner": {
+   "base": "light-dark(hsl(241deg 95% 25%), hsl(221deg 93% 89%))"
+  },
+  "--color-text-info-icon-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(227deg 70% 46%) 70%, transparent), color-mix(in oklch, hsl(222deg 97% 75%) 70%, transparent))"
+  },
+  "--color-text-info-icon-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(227deg 70% 46%) 70%, transparent), color-mix(in oklch, hsl(222deg 97% 75%) 70%, transparent))"
+  },
+  "--color-text-info-icon-button-hover": {
+   "base": "light-dark(hsl(227deg 70% 46%), hsl(222deg 97% 75%))"
+  },
+  "--color-text-info-icon-button-square-active": {
+   "base": "light-dark(hsl(227deg 70% 46%), hsl(222deg 97% 75%))"
+  },
+  "--color-text-info-solid-action-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), color-mix(in oklch, hsl(0deg 0% 100%) 85%, transparent))"
+  },
+  "--color-text-info-subtle-action-button": {
+   "base": "light-dark(hsl(231deg 82% 36%), hsl(222deg 98% 79%))"
+  },
+  "--color-text-info-text-action-button": {
+   "base": "light-dark(hsl(227deg 70% 46%), hsl(222deg 97% 75%))"
+  },
+  "--color-text-input": {
+   "base": "light-dark(hsl(0deg 0% 14%), hsl(0deg 0% 95%))"
+  },
+  "--color-text-item": {
+   "base": "light-dark(hsl(0deg 0% 40%), hsl(0deg 0% 50%))"
+  },
+  "--color-text-link": {
+   "base": "light-dark(hsl(210deg 94% 42%), hsl(200deg 100% 50%))"
+  },
+  "--color-text-link-active": {
+   "base": "light-dark(hsl(212deg 100% 30%), hsl(200deg 100% 50%))"
+  },
+  "--color-text-link-banner": {
+   "base": "hsl(210deg 94% 42%)"
+  },
+  "--color-text-link-decoration": {
+   "base": "light-dark(color-mix(in oklch, hsl(210deg 94% 42%) 20%, transparent), color-mix(in oklch, hsl(200deg 100% 50%) 20%, transparent))"
+  },
+  "--color-text-link-decoration-hover": {
+   "base": "light-dark(color-mix(in oklch, hsl(212deg 100% 50%) 70%, transparent), color-mix(in oklch, hsl(200deg 100% 60%) 70%, transparent))"
+  },
+  "--color-text-link-hover": {
+   "base": "light-dark(hsl(212deg 100% 50%), hsl(200deg 100% 60%))"
+  },
+  "--color-text-message-blockquote-border": {
+   "base": "light-dark(hsl(0deg 0% 15% / 25%), hsl(0deg 0% 87% / 40%))"
+  },
+  "--color-text-message-default": {
+   "base": "light-dark(hsl(0deg 0% 15%), var(--color-text-default))"
+  },
+  "--color-text-message-header": {
+   "base": "light-dark(hsl(0deg 0% 15%), hsl(0deg 0% 100% / 85%))"
+  },
+  "--color-text-message-header-archived": {
+   "base": "hsl(0deg 0% 50%)"
+  },
+  "--color-text-message-view-header": {
+   "base": "light-dark(hsl(0deg 0% 20% / 100%), hsl(0deg 0% 100% / 85%))"
+  },
+  "--color-text-neutral-banner": {
+   "base": "light-dark(hsl(229deg 12% 25%), hsl(231deg 11% 76%))"
+  },
+  "--color-text-neutral-icon-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 70%, transparent), color-mix(in oklch, hsl(229deg 10% 70%) 70%, transparent))"
+  },
+  "--color-text-neutral-icon-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(229deg 9% 36%) 70%, transparent), color-mix(in oklch, hsl(229deg 10% 70%) 70%, transparent))"
+  },
+  "--color-text-neutral-icon-button-hover": {
+   "base": "light-dark(hsl(229deg 9% 36%), hsl(229deg 10% 70%))"
+  },
+  "--color-text-neutral-icon-button-square-active": {
+   "base": "light-dark(hsl(229deg 9% 36%), hsl(229deg 10% 70%))"
+  },
+  "--color-text-neutral-solid-action-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), color-mix(in oklch, hsl(0deg 0% 100%) 85%, transparent))"
+  },
+  "--color-text-neutral-subtle-action-button": {
+   "base": "light-dark(hsl(229deg 12% 25%), hsl(231deg 11% 76%))"
+  },
+  "--color-text-neutral-text-action-button": {
+   "base": "light-dark(hsl(229deg 9% 36%), hsl(229deg 10% 70%))"
+  },
+  "--color-text-other-mention": {
+   "dark": "hsl(0deg 0% 100% / 80%)"
+  },
+  "--color-text-personal-menu-no-status": {
+   "base": "light-dark(hsl(0deg 0% 50%), hsl(0deg 0% 100% 35%))"
+  },
+  "--color-text-personal-menu-some-status": {
+   "base": "light-dark(hsl(0deg 0% 40%), hsl(0deg 0% 100% 50%))"
+  },
+  "--color-text-placeholder": {
+   "base": "light-dark(hsl(0deg 0% 45%), hsl(0deg 0% 55%))"
+  },
+  "--color-text-popover-menu": {
+   "base": "light-dark(hsl(0deg 0% 15%), hsl(0deg 0% 100% / 80%))"
+  },
+  "--color-text-recent-view-last-msg-time": {
+   "base": "light-dark(hsl(0deg 0% 15% / 75%), hsl(0deg 0% 100% / 50%))"
+  },
+  "--color-text-recent-view-last-msg-time-unread": {
+   "base": "light-dark(hsl(0deg 0% 0% / 75%), hsl(0deg 0% 100% / 58%))"
+  },
+  "--color-text-recent-view-table-thead-th": {
+   "base": "light-dark(var(--grey-600), var(--grey-300))"
+  },
+  "--color-text-search": {
+   "base": "light-dark(hsl(0deg 0% 35%), hsl(0deg 0% 100% / 75%))"
+  },
+  "--color-text-search-hover": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-text-search-placeholder": {
+   "base": "light-dark(hsl(0deg 0% 50%), hsl(0deg 0% 100% / 50%))"
+  },
+  "--color-text-self-direct-mention": {
+   "base": "light-dark(hsl(240deg 52% 45% / 100%), hsl(240deg 100% 88% / 100%))"
+  },
+  "--color-text-self-group-mention": {
+   "base": "light-dark(hsl(183deg 52% 26% / 100%), hsl(184deg 52% 63% / 100%))"
+  },
+  "--color-text-sender-name": {
+   "dark": "hsl(0deg 0% 100% / 85%)"
+  },
+  "--color-text-sender-name-hover": {
+   "base": "hsl(200deg 100% 40%)"
+  },
+  "--color-text-settings-field-hint": {
+   "base": "light-dark(hsl(0deg 0% 57%), hsl(0deg 0% 52%))"
+  },
+  "--color-text-settings-plus-button": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-text-show-more-less-button": {
+   "base": "light-dark(hsl(240deg 52% 53%), hsl(240deg 30% 65%))"
+  },
+  "--color-text-sidebar-action-heading": {
+   "base": "light-dark(hsl(240deg 30% 40%), hsl(240deg 35% 68%))"
+  },
+  "--color-text-sidebar-action-heading-hover": {
+   "base": "light-dark(hsl(240deg 100% 15%), hsl(240deg 100% 90%))"
+  },
+  "--color-text-sidebar-base": {
+   "base": "light-dark(hsl(0deg 0% 0%), hsl(0deg 0% 100%))"
+  },
+  "--color-text-sidebar-heading": {
+   "base": "light-dark(hsl(216deg 65% 20%), hsl(216deg 50% 75%))"
+  },
+  "--color-text-sidebar-popover-menu": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(236deg 33% 90%))"
+  },
+  "--color-text-sidebar-row": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(0deg 0% 100% / 85%))"
+  },
+  "--color-text-success-banner": {
+   "base": "light-dark(hsl(144deg 88% 16%), hsl(135deg 56% 63%))"
+  },
+  "--color-text-success-icon-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(146deg 90% 27%) 70%, transparent), color-mix(in oklch, hsl(136deg 47% 55%) 70%, transparent))"
+  },
+  "--color-text-success-icon-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(146deg 90% 27%) 70%, transparent), color-mix(in oklch, hsl(136deg 47% 55%) 70%, transparent))"
+  },
+  "--color-text-success-icon-button-hover": {
+   "base": "light-dark(hsl(146deg 90% 27%), hsl(136deg 47% 55%))"
+  },
+  "--color-text-success-icon-button-square-active": {
+   "base": "light-dark(hsl(146deg 90% 27%), hsl(136deg 47% 55%))"
+  },
+  "--color-text-success-solid-action-button": {
+   "base": "light-dark(hsl(0deg 0% 100%), color-mix(in oklch, hsl(0deg 0% 100%) 85%, transparent))"
+  },
+  "--color-text-success-subtle-action-button": {
+   "base": "light-dark(hsl(144deg 88% 16%), hsl(135deg 56% 63%))"
+  },
+  "--color-text-success-text-action-button": {
+   "base": "light-dark(hsl(146deg 90% 27%), hsl(136deg 47% 55%))"
+  },
+  "--color-text-tab-switcher-ind-tab-disabled": {
+   "base": "light-dark(hsl(0deg 0% 80%), hsl(0deg 0% 42% / 90%))"
+  },
+  "--color-text-url": {
+   "base": "hsl(200deg 100% 40%)"
+  },
+  "--color-text-url-hover": {
+   "base": "light-dark(hsl(200deg 100% 25%), hsl(200deg 79% 66%))"
+  },
+  "--color-text-user-card-secondary": {
+   "base": "light-dark(var(--grey-550), var(--grey-400))"
+  },
+  "--color-text-warning-banner": {
+   "base": "light-dark(hsl(34deg 89% 25%), hsl(40deg 94% 56%))"
+  },
+  "--color-text-warning-icon-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(37deg 94% 34%) 70%, transparent), color-mix(in oklch, hsl(41deg 98% 46%) 70%, transparent))"
+  },
+  "--color-text-warning-icon-button-active": {
+   "base": "light-dark(color-mix(in oklch, hsl(37deg 94% 34%) 70%, transparent), color-mix(in oklch, hsl(41deg 98% 46%) 70%, transparent))"
+  },
+  "--color-text-warning-icon-button-hover": {
+   "base": "light-dark(hsl(37deg 94% 34%), hsl(41deg 98% 46%))"
+  },
+  "--color-text-warning-icon-button-square-active": {
+   "base": "light-dark(hsl(37deg 94% 34%), hsl(41deg 98% 46%))"
+  },
+  "--color-text-warning-solid-action-button": {
+   "base": "light-dark(color-mix(in oklch, hsl(0deg 0% 0%) 88%, transparent), color-mix(in oklch, hsl(0deg 0% 0%) 90%, transparent))"
+  },
+  "--color-text-warning-subtle-action-button": {
+   "base": "light-dark(hsl(34deg 89% 25%), hsl(40deg 94% 56%))"
+  },
+  "--color-text-warning-text-action-button": {
+   "base": "light-dark(hsl(37deg 94% 34%), hsl(41deg 98% 46%))"
+  },
+  "--color-topic-indent-border": {
+   "base": "light-dark(hsl(0deg 0% 0% / 19%), hsl(0deg 0% 100% / 19%))"
+  },
+  "--color-typeahead-option-label": {
+   "base": "light-dark(var(--grey-500), var(--grey-400))"
+  },
+  "--color-unmuted-or-followed-topic-list-item": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(236deg 33% 90%))"
+  },
+  "--color-unread-counter-muted": {
+   "base": "hsl(240deg 10% 50% / 35%)"
+  },
+  "--color-unread-counter-normal": {
+   "base": "light-dark(hsl(0deg 0% 0% / 90%), hsl(0deg 0% 100% / 85%))"
+  },
+  "--color-unread-counter-prominent": {
+   "base": "hsl(0deg 0% 100%)"
+  },
+  "--color-unread-counter-quiet": {
+   "base": "light-dark(hsl(240deg 15% 50%), hsl(240deg 15% 65%))"
+  },
+  "--color-unread-marker": {
+   "base": "hsl(217deg 64% 59%)"
+  },
+  "--color-user-circle-active": {
+   "base": "light-dark(#43a35e, #4cdc75)"
+  },
+  "--color-user-circle-deactivated": {
+   "base": "hsl(0deg 0% 50%)"
+  },
+  "--color-user-circle-idle": {
+   "base": "light-dark(#f5b266, #ae640a)"
+  },
+  "--color-user-circle-offline": {
+   "base": "light-dark(#bcc0cf, #545764)"
+  },
+  "--color-user-circle-offline-typeahead-highlight": {
+   "base": "light-dark(#adb2c5, #646671)"
+  },
+  "--color-user-profile-field-name": {
+   "base": "light-dark(hsl(0deg 0% 20%), hsl(236deg 33% 90%))"
+  },
+  "--color-vdots-hint": {
+   "base": "light-dark(hsl(240deg 30% 80%), hsl(240deg 35% 38%))"
+  },
+  "--color-vdots-hover": {
+   "base": "light-dark(hsl(240deg 100% 15%), hsl(240deg 100% 90%))"
+  },
+  "--color-vdots-visible": {
+   "base": "light-dark(hsl(240deg 30% 40%), hsl(240deg 35% 68%))"
+  },
+  "--color-warning-main-view-banner": {
+   "base": "light-dark(hsl(38deg 44% 27%), hsl(50deg 45% 80%))"
+  },
+  "--color-warning-main-view-banner-action-button": {
+   "base": "light-dark(inherit, hsl(50deg 45% 61%))"
+  },
+  "--color-warning-main-view-banner-close-button": {
+   "base": "light-dark(hsl(38deg 44% 27% / 50%), hsl(50deg 45% 61% / 50%))"
+  },
+  "--color-warning-main-view-banner-close-button-active": {
+   "base": "light-dark(hsl(38deg 44% 27% / 75%), hsl(50deg 45% 61% / 75%))"
+  },
+  "--color-warning-main-view-banner-close-button-hover": {
+   "base": "light-dark(hsl(38deg 44% 27%), hsl(50deg 45% 61%))"
+  },
+  "--color-zulip-logo": {
+   "base": "light-dark(hsl(0deg 0% 0% / 34%), hsl(0deg 0% 100% / 50%))"
+  },
+  "--color-zulip-logo-loading": {
+   "base": "light-dark(hsl(0deg 0% 27%), hsl(0deg 0% 100%))"
+  },
+  "--color-zulip-logo-z": {
+   "base": "light-dark(hsl(0deg 0% 100%), hsl(214deg 27% 18%))"
+  },
+  "--grey-0": {
+   "base": "#f7f8fc"
+  },
+  "--grey-100": {
+   "base": "#e9ebf2"
+  },
+  "--grey-1000": {
+   "base": "#070812"
+  },
+  "--grey-150": {
+   "base": "#dfe1e8"
+  },
+  "--grey-200": {
+   "base": "#cbcdd6"
+  },
+  "--grey-250": {
+   "base": "#bbbdc8"
+  },
+  "--grey-300": {
+   "base": "#aaadba"
+  },
+  "--grey-350": {
+   "base": "#9ea1ae"
+  },
+  "--grey-400": {
+   "base": "#9194a3"
+  },
+  "--grey-450": {
+   "base": "#858897"
+  },
+  "--grey-50": {
+   "base": "#f2f3f7"
+  },
+  "--grey-500": {
+   "base": "#767988"
+  },
+  "--grey-550": {
+   "base": "#626573"
+  },
+  "--grey-600": {
+   "base": "#535663"
+  },
+  "--grey-650": {
+   "base": "#444754"
+  },
+  "--grey-700": {
+   "base": "#393c49"
+  },
+  "--grey-750": {
+   "base": "#2d303c"
+  },
+  "--grey-800": {
+   "base": "#242631"
+  },
+  "--grey-850": {
+   "base": "#181a25"
+  },
+  "--grey-900": {
+   "base": "#11131e"
+  },
+  "--grey-950": {
+   "base": "#0a0c17"
+  }
+ }
+}
