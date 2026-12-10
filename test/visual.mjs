@@ -6,11 +6,11 @@
 //   node test/visual.mjs [--themes calm,ink] [--modes light,dark]
 //                        [--widths 1400,1000,700] [--screens all|core|id,id]
 //                        [--font off|hangul|full] [--avatars square|round]
-//                        [--density normal] [--width full]
+//                        [--width full|narrow]
 //                        [--geometry on|off] [--shots on|off] [--warnings on|off]
 //
 // Geometry must not move at all unless an option that changes layout is on
-// (font, density, width); pass --geometry off for those runs.
+// (font, width); pass --geometry off for those runs.
 import fs from "node:fs";
 import path from "node:path";
 import { launch, login, setSite, waitForTheme, setColorScheme, outDir } from "./lib.mjs";
@@ -27,16 +27,16 @@ const themes = (args.themes || "calm").split(",");
 const modes = (args.modes || "light,dark").split(",");
 const widths = (args.widths || "1400,1000,700").split(",").map(Number);
 const font = args.font || "off";
-const layoutChanging = font !== "off" || args.density || args.width;
+const layoutChanging = font !== "off" || (args.width && args.width !== "full");
 const geometry = (args.geometry || (layoutChanging ? "off" : "on")) === "on";
 const shots = (args.shots || "on") === "on";
-// The reading-width option narrows these on purpose.
-const skeletonIgnore = args.width === "narrow" ? [".message-list", "#compose-content"] : [];
+// The reading-width option moves every column on purpose; the alignment
+// rules still apply.
+const skeletonIgnore = args.width === "narrow" ? ["*"] : [];
 const site = {
   enabled: true,
   font,
   avatars: args.avatars || "square",
-  density: args.density || "normal",
   width: args.width || "full",
 };
 

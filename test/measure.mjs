@@ -16,6 +16,14 @@ export function capture() {
     "#recent_view_table",
     "#settings_page",
   ];
+  const EDGES = {
+    navMiddle: ".header-main .column-middle",
+    left: "#left-sidebar",
+    middle: ".app-main .column-middle",
+    right: "#right-sidebar",
+    messages: ".message-list",
+    compose: "#compose-content",
+  };
   const ids = (window.__zrIds ||= { map: new WeakMap(), next: 0 });
   const idOf = (el) => {
     let id = ids.map.get(el);
@@ -138,7 +146,15 @@ export function capture() {
     skeleton[sel] = [Math.round(b.x), Math.round(b.width)];
   }
 
-  return { geom, text, vclip, hclip, skeleton, scrollWidth: document.documentElement.scrollWidth, vw };
+  // Column edges, for the alignment rules in compare().
+  const edges = {};
+  for (const [key, sel] of Object.entries(EDGES)) {
+    const el = document.querySelector(sel);
+    const b = el?.getBoundingClientRect();
+    if (b && b.width > 0 && b.right > 0 && b.left < vw) edges[key] = [b.left, b.right];
+  }
+
+  return { geom, text, vclip, hclip, skeleton, edges, scrollWidth: document.documentElement.scrollWidth, vw };
 }
 
 // Paths for a few ids, for readable reports.
@@ -194,13 +210,33 @@ export function compare(stock, themed, { geometry = true, skeletonIgnore = [] } 
 
   const skeletonMoved = [];
   for (const [sel, box] of Object.entries(themed.skeleton)) {
-    if (skeletonIgnore.includes(sel)) continue;
+    if (skeletonIgnore.includes(sel) || skeletonIgnore.includes("*")) continue;
     const b = stock.skeleton[sel];
     if (b && (Math.abs(b[0] - box[0]) > 1 || Math.abs(b[1] - box[1]) > 1)) {
       skeletonMoved.push({ selector: sel, before: b, after: box });
     }
   }
   if (skeletonMoved.length) issues.push({ kind: "layout", count: skeletonMoved.length, examples: skeletonMoved });
+
+  // Zulip lines the navbar, message list and compose box up with the
+  // middle column, and the sidebars meet it edge to edge. Report a rule
+  // only if stock Zulip kept it and the themed page breaks it.
+  const rules = (e) => {
+    const broken = [];
+    const near = (a, b) => Math.abs(a - b) <= 2;
+    const same = (k) => e[k] && e.middle && near(e[k][0], e.middle[0]) && near(e[k][1], e.middle[1]);
+    if (e.navMiddle && e.middle && !same("navMiddle")) broken.push("navbar column != middle column");
+    if (e.messages && e.middle && !same("messages")) broken.push("message list != middle column");
+    if (e.compose && e.middle && !same("compose")) broken.push("compose box != middle column");
+    if (e.left && e.middle && e.left[1] > e.middle[0] + 1) broken.push("left sidebar overlaps middle");
+    if (e.right && e.middle && e.middle[1] > e.right[0] + 1) broken.push("middle overlaps right sidebar");
+    return broken;
+  };
+  const stockRules = new Set(rules(stock.edges));
+  const misaligned = rules(themed.edges).filter((r) => !stockRules.has(r));
+  if (misaligned.length) {
+    issues.push({ kind: "alignment", count: misaligned.length, examples: misaligned.map((rule) => ({ rule, edges: themed.edges })) });
+  }
 
   const wasClipped = new Set(stock.vclip);
   const clipped = themed.vclip.filter((id) => !wasClipped.has(id)).map((id) => ({ id }));

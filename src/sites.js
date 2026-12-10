@@ -7,7 +7,6 @@
 //     theme: "calm",          // id in themes/themes.json
 //     font: "hangul",         // "off" | "hangul" | "full"
 //     avatars: "square",      // "square" (Zulip's) | "round"
-//     density: "normal",      // "compact" | "normal" | "relaxed"
 //     width: "full" }         // "full" (Zulip's) | "narrow"
 
 const ZR_DEFAULT_SITE = Object.freeze({
@@ -15,7 +14,6 @@ const ZR_DEFAULT_SITE = Object.freeze({
   theme: "calm",
   font: "hangul",
   avatars: "square",
-  density: "normal",
   width: "full",
 });
 

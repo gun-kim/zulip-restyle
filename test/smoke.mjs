@@ -17,7 +17,7 @@ const check = async (name, fn) => {
   }
 };
 
-const site = { enabled: true, theme: "calm", font: "hangul", avatars: "square", density: "normal", width: "full" };
+const site = { enabled: true, theme: "calm", font: "hangul", avatars: "square", width: "full" };
 let page;
 
 await check("Zulip loads with no site registered", async () => {
@@ -39,14 +39,13 @@ await check("adding the site reaches the already-open tab", async () => {
     "data-zr-theme": "calm",
     "data-zr-font": "hangul",
     "data-zr-avatars": "square",
-    "data-zr-density": "normal",
     "data-zr-width": "full",
   });
 });
 
 await check("option changes apply live", async () => {
-  await setSite(env, { ...site, density: "compact", font: "off" });
-  await page.waitForFunction(() => document.documentElement.dataset.zrDensity === "compact");
+  await setSite(env, { ...site, width: "narrow", font: "off" });
+  await page.waitForFunction(() => document.documentElement.dataset.zrWidth === "narrow");
   assert.equal(await page.getAttribute("html", "data-zr-font"), "off");
 });
 
