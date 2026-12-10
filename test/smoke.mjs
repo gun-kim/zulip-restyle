@@ -1,0 +1,101 @@
+// Stage 0 check: the extension plumbing works against a real Zulip.
+//   node test/smoke.mjs
+import assert from "node:assert/strict";
+import path from "node:path";
+import { launch, login, setSite, waitForTheme, outDir, BASE } from "./lib.mjs";
+
+const out = outDir("smoke");
+const env = await launch();
+const results = [];
+const check = async (name, fn) => {
+  try {
+    await fn();
+    results.push(`PASS ${name}`);
+  } catch (e) {
+    results.push(`FAIL ${name}: ${e.message}`);
+  }
+};
+
+const site = { enabled: true, theme: "calm", font: true, density: "normal", width: "full" };
+let page;
+
+await check("Zulip loads with no site registered", async () => {
+  page = await login(env);
+  assert.equal(await page.getAttribute("html", "data-zr-theme"), null);
+});
+
+await check("adding the site reaches the already-open tab", async () => {
+  await setSite(env, site);
+  await waitForTheme(page, "calm");
+  const attrs = await page.evaluate(() =>
+    Object.fromEntries(
+      document.documentElement.getAttributeNames()
+        .filter((n) => n.startsWith("data-zr-"))
+        .map((n) => [n, document.documentElement.getAttribute(n)]),
+    ),
+  );
+  assert.deepEqual(attrs, {
+    "data-zr-theme": "calm",
+    "data-zr-font": "on",
+    "data-zr-density": "normal",
+    "data-zr-width": "full",
+  });
+});
+
+await check("option changes apply live", async () => {
+  await setSite(env, { ...site, density: "compact", font: false });
+  await page.waitForFunction(() => document.documentElement.dataset.zrDensity === "compact");
+  assert.equal(await page.getAttribute("html", "data-zr-font"), "off");
+});
+
+await check("disabling clears every attribute", async () => {
+  await setSite(env, { ...site, enabled: false });
+  await waitForTheme(page, null);
+  const left = await page.evaluate(() =>
+    document.documentElement.getAttributeNames().filter((n) => n.startsWith("data-zr-")),
+  );
+  assert.deepEqual(left, []);
+});
+
+await check("registered script applies on reload, before Zulip renders", async () => {
+  await setSite(env, site);
+  await waitForTheme(page, "calm");
+  await page.reload();
+  // The attribute must already be there when the app's DOM appears.
+  const early = await page.evaluate(() => document.documentElement.getAttribute("data-zr-theme"));
+  assert.equal(early, "calm");
+  await page.waitForSelector("#left-sidebar", { timeout: 60000 });
+});
+
+await check("Zulip DOM is untouched (no extension elements)", async () => {
+  const extra = await page.evaluate(
+    () => document.querySelectorAll("[class*='zr-'], [id^='zr-']").length,
+  );
+  assert.equal(extra, 0);
+});
+
+await check("removing the site turns it off", async () => {
+  await setSite(env, null);
+  await waitForTheme(page, null);
+});
+
+await check("popup renders the site list", async () => {
+  await setSite(env, site);
+  const popup = await env.context.newPage();
+  await popup.setViewportSize({ width: 360, height: 420 });
+  await popup.goto(`chrome-extension://${env.extensionId}/popup/popup.html`);
+  await popup.waitForSelector(".site .host");
+  assert.equal(await popup.textContent(".site .host"), new URL(BASE).hostname);
+  assert.equal(await popup.inputValue('[data-field="theme"]'), "calm");
+  await popup.screenshot({ path: path.join(out, "popup.png") });
+  await popup.close();
+});
+
+await check("no page errors", async () => {
+  const errors = env.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
+  assert.deepEqual(errors, []);
+});
+
+await env.context.close();
+console.log(results.join("\n"));
+process.exit(results.some((r) => r.startsWith("FAIL")) ? 1 : 0);

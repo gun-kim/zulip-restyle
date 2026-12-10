@@ -2,13 +2,13 @@
   "manifest_version": 3,
   "name": "Restyle for Zulip",
   "short_name": "Restyle",
-  "version": "0.2.0",
-  "description": "등록한 Zulip 도메인에 깔끔한 테마를 입힙니다.",
+  "version": "1.0.0",
+  "description": "등록한 Zulip 도메인에 테마를 입힙니다. Zulip 12.5 기준.",
   "minimum_chrome_version": "123",
   "permissions": ["storage", "scripting", "activeTab"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "src/background.js"
   },
   "action": {
     "default_title": "Restyle for Zulip",

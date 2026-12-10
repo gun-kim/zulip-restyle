@@ -1,0 +1,101 @@
+// Visual regression check against a running Zulip. For every screen it
+// captures stock Zulip, switches the theme on in the same page, captures
+// again and compares: element geometry, horizontal overflow, text contrast.
+// Screenshots of both states go to test/out/visual/.
+//
+//   node test/visual.mjs [--themes calm,ink] [--modes light,dark]
+//                        [--widths 1400,1000,700] [--screens all|core|id,id]
+//                        [--font on|off] [--density normal] [--width full]
+//                        [--geometry on|off] [--shots on|off]
+//
+// Geometry must not move at all unless an option that changes layout is on
+// (font, density, width); pass --geometry off for those runs.
+import fs from "node:fs";
+import path from "node:path";
+import { launch, login, setSite, waitForTheme, setColorScheme, outDir } from "./lib.mjs";
+import { capture, compare, pathsFor } from "./measure.mjs";
+import { screens as allScreens } from "./screens.mjs";
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((acc, a, i, list) => {
+    if (a.startsWith("--")) acc.push([a.slice(2), list[i + 1]]);
+    return acc;
+  }, []),
+);
+const themes = (args.themes || "calm").split(",");
+const modes = (args.modes || "light,dark").split(",");
+const widths = (args.widths || "1400,1000,700").split(",").map(Number);
+const font = args.font === "on";
+const geometry = (args.geometry || (font || args.density || args.width ? "off" : "on")) === "on";
+const shots = (args.shots || "on") === "on";
+const site = {
+  enabled: true,
+  font,
+  density: args.density || "normal",
+  width: args.width || "full",
+};
+
+const pick = (list, width) => {
+  const which = args.screens || "all";
+  if (which === "all") return width >= 1400 ? list : list.filter((s) => s.core);
+  if (which === "core") return list.filter((s) => s.core);
+  const ids = which.split(",");
+  return list.filter((s) => ids.includes(s.id));
+};
+
+const out = outDir("visual");
+const report = [];
+let failures = 0;
+
+for (const width of widths) {
+  const env = await launch({ width, height: 900 });
+  await setSite(env, null);
+  const page = await login(env);
+  for (const mode of modes) {
+    await setColorScheme(page, mode);
+    for (const screen of pick(allScreens(), width)) {
+      const tag = `${width}/${mode}/${screen.id}`;
+      env.errors.length = 0;
+      try {
+        await setSite(env, null);
+        await waitForTheme(page, null);
+        await screen.reset(page);
+        await screen.open(page);
+        const stock = await page.evaluate(capture);
+        if (shots) await page.screenshot({ path: path.join(out, `${width}-${mode}-${screen.id}--stock.png`) });
+        for (const theme of themes) {
+          await setSite(env, { ...site, theme });
+          await waitForTheme(page, theme);
+          const themed = await page.evaluate(capture);
+          if (shots) await page.screenshot({ path: path.join(out, `${width}-${mode}-${screen.id}--${theme}.png`) });
+          const result = compare(stock, themed, { geometry });
+          const ids = result.issues.flatMap((i) => i.examples.map((e) => e.id)).filter((id) => id !== undefined);
+          const where = ids.length ? await page.evaluate(pathsFor, ids) : {};
+          for (const issue of result.issues) for (const e of issue.examples) if (e.id !== undefined) e.where ||= where[e.id];
+          const errors = env.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
+          if (errors.length) result.issues.push({ kind: "page-error", count: errors.length, examples: errors.slice(0, 3) });
+          if (result.issues.length) failures++;
+          report.push({ tag, theme, ...result });
+          const status = result.issues.length ? "FAIL" : "ok  ";
+          const detail = result.issues.map((i) => `${i.kind}×${i.count}`).join(" ");
+          console.log(`${status} ${tag} [${theme}] text=${result.textCount} min=${result.minContrast.toFixed(2)} ${detail}`);
+        }
+      } catch (e) {
+        failures++;
+        report.push({ tag, error: e.message.split("\n")[0] });
+        console.log(`ERR  ${tag}: ${e.message.split("\n")[0]}`);
+      }
+    }
+  }
+  await env.context.close();
+}
+
+fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(report, null, 2));
+for (const r of report) {
+  for (const issue of r.issues || []) {
+    console.log(`\n${r.tag} [${r.theme}] ${issue.kind} ×${issue.count}`);
+    for (const e of issue.examples) console.log("   ", JSON.stringify(e));
+  }
+}
+console.log(`\n${report.length} checks, ${failures} with problems. Screenshots: ${out}`);
+process.exit(failures ? 1 : 0);

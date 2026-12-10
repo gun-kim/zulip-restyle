@@ -1,0 +1,155 @@
+// In-page measurement, run through page.evaluate. Elements get a stable id
+// on first sight (kept in a WeakMap on window), so two captures of the same
+// page, before and after switching the theme, can be compared element by
+// element even if Zulip inserted or removed nodes in between.
+export function capture() {
+  const ids = (window.__zrIds ||= { map: new WeakMap(), next: 0 });
+  const idOf = (el) => {
+    let id = ids.map.get(el);
+    if (id === undefined) ids.map.set(el, (id = ids.next++));
+    return id;
+  };
+
+  const ctx = (window.__zrCtx ||= (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 1;
+    return c.getContext("2d", { willReadFrequently: true });
+  })());
+  const rgba = (css) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "rgba(0,0,0,0)";
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  };
+  const over = (top, bottom) => {
+    const a = top[3] + bottom[3] * (1 - top[3]);
+    if (a === 0) return [0, 0, 0, 0];
+    const mix = (i) => (top[i] * top[3] + bottom[i] * bottom[3] * (1 - top[3])) / a;
+    return [mix(0), mix(1), mix(2), a];
+  };
+  const lum = ([r, g, b]) => {
+    const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const hex = (c) => "#" + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+  const describe = (el) => {
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += `#${el.id}`;
+    const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).slice(0, 3) : [];
+    if (cls.length && cls[0]) s += "." + cls.join(".");
+    return s;
+  };
+  const path = (el) => {
+    const parts = [];
+    for (let e = el; e && e !== document.body && parts.length < 4; e = e.parentElement) parts.unshift(describe(e));
+    return parts.join(" > ");
+  };
+
+  // Background behind an element: composite translucent layers upward
+  // until an opaque one. Gradients and images make it unknowable.
+  const backgroundOf = (el) => {
+    const layers = [];
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.backgroundImage !== "none" && !cs.backgroundImage.startsWith("url(")) return null;
+      const c = rgba(cs.backgroundColor);
+      if (c[3] > 0) layers.push(c);
+      if (c[3] >= 0.999) break;
+    }
+    let result = rgba(getComputedStyle(document.documentElement).backgroundColor);
+    if (result[3] < 1) result = over(result, [255, 255, 255, 1]);
+    for (let i = layers.length - 1; i >= 0; i--) result = over(layers[i], result);
+    return result;
+  };
+  const opacityOf = (el) => {
+    let o = 1;
+    for (let e = el; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity);
+    return o;
+  };
+
+  const vw = innerWidth;
+  const vh = innerHeight;
+  const geom = [];
+  const text = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el.closest("svg") && el.tagName !== "svg") continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    const id = idOf(el);
+    geom.push([id, Math.round(r.x * 2) / 2, Math.round(r.y * 2) / 2, Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2]);
+
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!own) continue;
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility !== "visible") continue;
+    const fg = rgba(cs.color);
+    fg[3] *= opacityOf(el);
+    if (fg[3] < 0.1) continue;
+    const bg = backgroundOf(el);
+    if (!bg) continue;
+    const shown = over(fg, bg);
+    const [l1, l2] = [lum(shown), lum(bg)].sort((a, b) => b - a);
+    const ratio = (l1 + 0.05) / (l2 + 0.05);
+    const sample = el.textContent.trim().replace(/\s+/g, " ").slice(0, 40);
+    text.push([id, Math.round(ratio * 100) / 100, sample, hex(shown), hex(bg), path(el)]);
+  }
+  return { geom, text, scrollWidth: document.documentElement.scrollWidth, vw };
+}
+
+// Paths for a few ids, for readable reports.
+export function pathsFor(idList) {
+  const out = {};
+  const want = new Set(idList);
+  for (const el of document.body.querySelectorAll("*")) {
+    const id = window.__zrIds?.map.get(el);
+    if (!want.has(id)) continue;
+    const parts = [];
+    for (let e = el; e && e !== document.body && parts.length < 4; e = e.parentElement) {
+      let s = e.tagName.toLowerCase();
+      if (e.id) s += `#${e.id}`;
+      const cls = typeof e.className === "string" ? e.className.trim().split(/\s+/).slice(0, 2) : [];
+      if (cls.length && cls[0]) s += "." + cls.join(".");
+      parts.unshift(s);
+    }
+    out[id] = parts.join(" > ");
+  }
+  return out;
+}
+
+// Compares a stock capture with a themed one.
+export function compare(stock, themed, { geometry = true } = {}) {
+  const issues = [];
+  if (geometry) {
+    const before = new Map(stock.geom.map(([id, ...r]) => [id, r]));
+    const moved = [];
+    for (const [id, ...r] of themed.geom) {
+      const b = before.get(id);
+      if (!b) continue;
+      if (r.some((v, i) => Math.abs(v - b[i]) > 0.5)) moved.push({ id, before: b, after: r });
+    }
+    if (moved.length) issues.push({ kind: "geometry", count: moved.length, examples: moved.slice(0, 5) });
+  }
+  if (themed.scrollWidth > themed.vw + 1 && stock.scrollWidth <= stock.vw + 1) {
+    issues.push({ kind: "horizontal-scroll", count: 1, examples: [{ scrollWidth: themed.scrollWidth }] });
+  }
+
+  const base = new Map(stock.text.map(([id, ratio]) => [id, ratio]));
+  const worse = [];
+  for (const [id, ratio, sample, fg, bg, where] of themed.text) {
+    const r0 = base.get(id);
+    if (r0 === undefined) continue;
+    // Worse than stock by more than 10%, measured against AA (4.5) when
+    // stock is above it: muted text stays muted, but nothing gets harder
+    // to read than Zulip made it.
+    const floor = Math.min(4.5, r0) * 0.9;
+    if (ratio < floor) worse.push({ id, ratio, stock: r0, sample, fg, bg, where });
+  }
+  worse.sort((a, b) => a.ratio / a.stock - b.ratio / b.stock);
+  if (worse.length) issues.push({ kind: "contrast", count: worse.length, examples: worse.slice(0, 6) });
+
+  const minThemed = themed.text.reduce((m, t) => Math.min(m, t[1]), Infinity);
+  return { issues, textCount: themed.text.length, minContrast: minThemed };
+}

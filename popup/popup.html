@@ -6,79 +6,61 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header class="top">
-      <img src="../icons/icon32.png" alt="" width="20" height="20" />
+    <header>
       <h1>Restyle for Zulip</h1>
     </header>
 
-    <section id="current" class="current" hidden>
-      <div class="current-text">
-        <span class="label">현재 탭</span>
-        <strong id="current-host"></strong>
-      </div>
-      <button id="add-current" class="btn primary" type="button">이 사이트에 적용</button>
+    <section id="current" hidden>
+      <p class="hint">지금 탭: <strong id="current-host"></strong></p>
+      <button id="add-current" type="button" class="primary">이 사이트에 적용</button>
     </section>
 
-    <form id="add-form" class="add-form">
-      <input
-        id="domain-input"
-        type="text"
-        placeholder="zulip.example.com 또는 *.example.com"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <button class="btn" type="submit">추가</button>
+    <form id="add-form">
+      <label for="add-input" class="hint">주소로 추가 (<code>*.example.com</code> 가능)</label>
+      <div class="row">
+        <input id="add-input" type="text" placeholder="zulip.example.com" autocomplete="off" />
+        <button type="submit">추가</button>
+      </div>
+      <p id="add-error" class="error" hidden></p>
     </form>
-    <p id="form-error" class="error" hidden></p>
 
-    <section>
-      <h2>적용할 도메인</h2>
-      <ul id="sites" class="sites"></ul>
-      <p id="empty" class="empty">아직 등록한 도메인이 없어요. 위에서 Zulip 주소를 추가하세요.</p>
-    </section>
+    <ul id="sites"></ul>
+    <p id="empty" class="hint" hidden>등록한 사이트가 없습니다.</p>
 
-    <section id="settings" class="settings" hidden>
-      <h2><span id="settings-host"></span> 설정</h2>
-
-      <div class="themes" id="themes" role="radiogroup" aria-label="테마"></div>
-
-      <div class="row">
-        <span class="row-label">한글 글꼴 (Pretendard)</span>
-        <label class="switch">
-          <input type="checkbox" id="opt-font" />
-          <span></span>
-        </label>
-      </div>
-
-      <div class="row" id="row-rank" hidden>
-        <span class="row-label">계급별 이름 색</span>
-        <label class="switch">
-          <input type="checkbox" id="opt-rank" />
-          <span></span>
-        </label>
-      </div>
-
-      <div class="row">
-        <span class="row-label">화면 밀도</span>
-        <div class="seg" data-opt="density">
-          <button type="button" data-value="compact">촘촘</button>
-          <button type="button" data-value="normal">기본</button>
-          <button type="button" data-value="relaxed">여유</button>
+    <template id="site-template">
+      <li class="site">
+        <div class="site-head">
+          <label class="switch">
+            <input type="checkbox" data-field="enabled" />
+            <span class="host"></span>
+          </label>
+          <button type="button" class="remove" title="삭제" aria-label="삭제">×</button>
         </div>
-      </div>
-
-      <div class="row">
-        <span class="row-label">본문 폭</span>
-        <div class="seg" data-opt="width">
-          <button type="button" data-value="auto">기본</button>
-          <button type="button" data-value="narrow">좁게</button>
+        <p class="needs-permission error" hidden>
+          접근 권한이 없습니다. <button type="button" class="grant link">권한 허용</button>
+        </p>
+        <div class="options">
+          <label>테마 <select data-field="theme"></select></label>
+          <label>밀도
+            <select data-field="density">
+              <option value="compact">촘촘</option>
+              <option value="normal">기본</option>
+              <option value="relaxed">여유</option>
+            </select>
+          </label>
+          <label>본문 폭
+            <select data-field="width">
+              <option value="full">Zulip 기본</option>
+              <option value="narrow">좁게</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" data-field="font" /> 한글 글꼴 (Pretendard)</label>
         </div>
-      </div>
-    </section>
+        <p class="theme-desc hint"></p>
+      </li>
+    </template>
 
-    <footer class="foot">변경 사항은 열린 탭에 바로 반영돼요.</footer>
-
-    <script src="../shared.js"></script>
+    <script src="../src/sites.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
