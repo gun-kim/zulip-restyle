@@ -84,6 +84,16 @@ await check("Zulip DOM is untouched (no extension elements)", async () => {
   assert.equal(extra, 0);
 });
 
+await check("discord layout generates DM avatar rules without touching Zulip's DOM", async () => {
+  await setSite(env, { ...site, layout: "discord" });
+  await page.waitForFunction(() => document.documentElement.dataset.zrLayout === "discord");
+  await page.waitForFunction(() => /\/avatar\/\d+/.test(document.getElementById("zr-dynamic")?.textContent || ""));
+  const extra = await page.evaluate(() => document.body.querySelectorAll("[class*='zr-'], [id^='zr-']").length);
+  assert.equal(extra, 0);
+  await setSite(env, { ...site, layout: "zulip" });
+  await page.waitForFunction(() => !document.getElementById("zr-dynamic"));
+});
+
 await check("removing the site turns it off", async () => {
   await setSite(env, null);
   await waitForTheme(page, null);

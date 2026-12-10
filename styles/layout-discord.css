@@ -1,1 +1,88 @@
-/* Layout preset: discord. Shapes only; colors come from the color theme. */
+/* Layout preset: discord. Shapes only; colors come from the color theme.
+   Nothing here moves Zulip's columns. */
+
+/* ---------- Left sidebar ---------- */
+
+html[data-zr-layout="discord"] :is(.top_left_row, .bottom_left_row) {
+    border-radius: 4px;
+}
+
+html[data-zr-layout="discord"] .left-sidebar-title {
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+/* Channels and DMs with unread messages read as bold names. */
+html[data-zr-layout="discord"] .subscription_block.stream-with-count .stream-name,
+html[data-zr-layout="discord"] .dm-list-item:not(.zero-dm-unreads) .conversation-partners-list {
+    font-weight: 650;
+}
+
+/* DM unread counts are red badges, as Discord shows them. */
+html[data-zr-layout="discord"] #left-sidebar .dm-list-item .unread_count:not(.zero_count) {
+    background: #d83c3e;
+    color: #ffffff;
+}
+
+/* 1:1 DM rows: the presence circle becomes the person's avatar (set per
+   user id by src/dynamic.js), and the circle shrinks to a status dot on
+   its corner. Group DMs keep Zulip's group icon. */
+html[data-zr-layout="discord"] #left-sidebar .dm-box[data-is-group="false"] .conversation-partners-icon {
+    position: relative;
+    /* Zulip shrinks this icon's font for the presence circle; size the
+       avatar from the app's base font instead. */
+    font-size: var(--base-font-size-px);
+    width: 1.3em;
+    height: 1.3em;
+    align-self: center;
+    justify-self: center;
+    border-radius: 50%;
+    background-color: var(--color-background-hover-narrow-filter);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+html[data-zr-layout="discord"] #left-sidebar .dm-box[data-is-group="false"] .conversation-partners-icon::before {
+    position: absolute;
+    right: -0.25em;
+    bottom: -0.25em;
+    font-size: 0.5em;
+    line-height: 1;
+    border-radius: 50%;
+    background: var(--color-background);
+    box-shadow: 0 0 0 0.12em var(--color-background);
+}
+
+/* ---------- Top bar ---------- */
+
+/* "# channel | description" on one line. */
+html[data-zr-layout="discord"] #message_view_header .narrow_description {
+    margin-left: 0.25em;
+    padding-left: 0.75em;
+    border-left: 1px solid color-mix(in oklab, currentcolor 30%, transparent);
+    line-height: 1.4;
+}
+
+/* ---------- Message feed ---------- */
+
+html[data-zr-layout="discord"] :is(.inline_profile_picture, .user-profile-picture, .header-button-avatar) {
+    border-radius: 50%;
+}
+
+/* Discord has no recipient band; keep a quiet divider with the topic.
+   It stays opaque because it is sticky. Zulip sets the band color
+   inline, hence !important. */
+html[data-zr-layout="discord"] .message_header_stream .message-header-contents {
+    background: var(--color-background-stream-message-content) !important;
+    border-bottom: 1px solid var(--color-message-header-contents-border-bottom);
+}
+
+/* Mentions: a gold bar on the left edge. An inset shadow takes no space. */
+html[data-zr-layout="discord"] .message_row:is(.direct_mention, .group_mention) {
+    box-shadow: inset 2px 0 0 light-dark(#c69026, #f0b232);
+}
+
+html[data-zr-layout="discord"] #compose-content {
+    border-radius: 8px;
+}
