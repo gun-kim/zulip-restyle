@@ -34,21 +34,34 @@
 
 모든 테마는 **Zulip의 라이트/다크 설정을 그대로 따릅니다.** 다크 모드는 Zulip 개인 설정 → 환경 설정 → 테마에서 고릅니다.
 
+## 레이아웃
+
+색 테마와 따로 고릅니다. 예를 들어 "한밤 색 + 디스코드 레이아웃"처럼 조합할 수 있습니다.
+
+| 레이아웃 | 바뀌는 것 |
+| --- | --- |
+| Zulip 기본 | 없음 |
+| 노션 | 대화 위 큰 제목과 설명, 문장형 섹션 제목(Views, Direct messages), 채널 폴더마다 색 표시, 숫자만 남은 안 읽은 수, 색 띠 없는 받는 대상 바 |
+| 디스코드 | 둥근 사이드바 행, 안 읽은 채널과 DM은 굵게, DM 안 읽은 수는 빨간 배지, 1:1 DM에 상대 아바타와 상태 점, "# 채널 \| 설명" 헤더, 원형 아바타, 멘션 메시지 왼쪽 금색 띠 |
+
+디스코드 레이아웃의 DM 아바타는 Zulip 서버의 `/avatar/<사용자ID>`에서 가져오므로 외부망이 없어도 됩니다.
+
 ## 옵션
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
+| 아이콘 | Zulip 기본 / 얇은 선 / 보통 선(기본값) / 굵은 선 | Zulip 아이콘 91종을 [Phosphor Icons](https://phosphoricons.com)(MIT)로 바꿉니다. 크기와 위치는 Zulip 그대로입니다 |
 | 글꼴 | Zulip 기본 / 한글만 Pretendard(기본값) / 전체 Pretendard | "한글만"은 한글 글자에만 Pretendard를 써서 영문 레이아웃이 그대로입니다. 글꼴은 확장에 들어 있어서 외부망이 막혀도 됩니다 |
 | 아바타 | Zulip 기본 / 원형 | 모서리만 바뀌고 크기와 위치는 그대로입니다 |
 | 본문 폭 | Zulip 기본 / 좁게 | 넓은 화면에서 메시지 영역을 좁히고 가운데로 모읍니다 |
 
-글자 크기와 줄 간격은 Zulip 자체 설정(개인 설정 → 환경 설정)을 씁니다. 같은 기능을 확장이 따로 하면 Zulip 설정과 충돌하므로 넣지 않았습니다.
+상단 로고는 Zulip 조직 설정(조직 → 조직 프로필 → 로고)에서 바꿉니다. 글자 크기와 줄 간격은 Zulip 자체 설정(개인 설정 → 환경 설정)을 씁니다. 같은 기능을 확장이 따로 하면 Zulip 설정과 충돌하므로 넣지 않았습니다.
 
 ## UI를 깨뜨리지 않기 위한 설계
 
 이전 버전은 확장을 켜면 UI가 깨지는 곳이 많았습니다. 원인은 세 가지였고, 각각 이렇게 막았습니다.
 
-1. **Zulip DOM에 요소를 끼워 넣지 않습니다.** 콘텐츠 스크립트는 `<html>`에 `data-zr-*` 속성만 붙이고, 모든 스타일은 그 속성 아래에 있습니다. 속성을 지우면 즉시 순정으로 돌아갑니다.
+1. **Zulip DOM에 요소를 끼워 넣지 않습니다.** 콘텐츠 스크립트는 `<html>`에 `data-zr-*` 속성만 붙이고, 모든 스타일은 그 속성 아래에 있습니다. 속성을 지우면 즉시 순정으로 돌아갑니다. 폴더 색이나 DM 아바타처럼 페이지 데이터가 필요한 규칙은 `src/dynamic.js`가 사이드바를 읽기만 해서 `<head>`의 확장 전용 `<style>` 하나에 씁니다.
 2. **색은 Zulip 변수에서 생성합니다.** Zulip 12.5에는 색 변수가 약 600개 있습니다. 이걸 손으로 고르지 않고, 실행 중인 서버에서 전부 뽑아 OKLCH로 변환합니다. 그다음 역할별로 바꿉니다.
    - 회색 계열: 테마 색조를 입힙니다.
    - Zulip 브랜드색(보라/남색): 테마 강조색으로 바꿉니다.
@@ -64,13 +77,17 @@ manifest.json
 src/background.js      등록한 도메인에 콘텐츠 스크립트를 동적으로 등록
 src/content.js         <html>에 data-zr-* 속성만 설정 (첫 화면 깜빡임 방지 캐시 포함)
 src/sites.js           도메인 매칭, 기본 설정
+src/dynamic.js         페이지 데이터로 만드는 CSS (폴더 색, DM 아바타). 읽기 전용
 popup/                 도메인 추가, 테마와 옵션 선택
 themes/themes.json     테마 정의 (회색 색조, 강조색, 필요하면 변수별 고정값)
 styles/themes.css      생성 파일. 직접 고치지 말 것
 styles/polish.css      글꼴, 아바타
+styles/icons.css       생성 파일. 아이콘 교체
 styles/layout.css      본문 폭
+styles/layout-*.css    노션, 디스코드 레이아웃
 zulip/12.5/colors.json Zulip 12.5 색 변수 스냅샷
-tools/                 변수 추출, 테마 생성, 버전 비교
+tools/                 변수 추출, 테마/아이콘 생성, 버전 비교
+third_party/           Phosphor Icons 라이선스
 test/                  테스트용 Zulip 서버, 시드, Playwright 검사
 ```
 
@@ -96,6 +113,18 @@ node tools/build-themes.mjs
 - `neutral.floor`: 흰색 표면에도 남길 색의 비율(0~1). 종이 테마의 미색 본문이 이것입니다
 - `accent.hue`, `accent.chroma`: 브랜드색을 옮길 색조와 채도 배율
 - `overrides`: 특정 변수를 직접 고정할 때. 없는 변수 이름이면 생성이 실패합니다
+
+## 아이콘 고치기
+
+`tools/icon-map.json`에서 Zulip 아이콘 이름과 Phosphor 아이콘 이름을 짝지은 뒤 생성합니다. 굵기를 고정하려면 `["star", "fill"]`처럼 씁니다.
+
+```bash
+npm pack @phosphor-icons/core && tar -xzf phosphor-icons-core-*.tgz
+```
+
+```bash
+node tools/build-icons.mjs package
+```
 
 ## 테스트
 
@@ -123,7 +152,7 @@ node test/visual.mjs --themes calm,paper,forest,midnight
   - **대비**: 글자 대비가 순정보다 10% 넘게 나빠지면 실패합니다.
   - **뼈대와 정렬**: 사이드바, 가운데 열, 내비바, 메시지 목록, 입력창이 서로 맞물려야 합니다.
   - **잘림**: 순정에서 안 잘리던 글자가 잘리면 실패합니다.
-  - 옵션 예: `--font hangul --avatars round --width narrow --widths 1900,1400`. 스크린샷은 `test/out/visual/`에 저장됩니다.
+  - 옵션 예: `--layout discord --icons bold --font hangul --avatars round --width narrow --widths 1900,1400`. 스크린샷은 `test/out/visual/`에 저장됩니다.
 
 ## Zulip을 업그레이드할 때
 
@@ -147,4 +176,4 @@ node tools/build-themes.mjs 12.6
 
 ## 라이선스
 
-글꼴은 SIL Open Font License 1.1을 따릅니다: `fonts/OFL-Pretendard.txt`, `fonts/OFL-JetBrainsMono.txt`.
+글꼴은 SIL Open Font License 1.1을 따릅니다: `fonts/OFL-Pretendard.txt`, `fonts/OFL-JetBrainsMono.txt`. 아이콘은 Phosphor Icons의 MIT 라이선스를 따릅니다: `third_party/phosphor-LICENSE.txt`.

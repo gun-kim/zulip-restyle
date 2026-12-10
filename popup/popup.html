@@ -40,11 +40,26 @@
           접근 권한이 없습니다. <button type="button" class="grant link">권한 허용</button>
         </p>
         <div class="options">
-          <label>테마 <select data-field="theme"></select></label>
+          <label>색 테마 <select data-field="theme"></select></label>
+          <label>레이아웃
+            <select data-field="layout">
+              <option value="zulip">Zulip 기본</option>
+              <option value="notion">노션</option>
+              <option value="discord">디스코드</option>
+            </select>
+          </label>
           <label>본문 폭
             <select data-field="width">
               <option value="full">Zulip 기본</option>
               <option value="narrow">좁게</option>
+            </select>
+          </label>
+          <label>아이콘
+            <select data-field="icons">
+              <option value="zulip">Zulip 기본</option>
+              <option value="thin">얇은 선</option>
+              <option value="regular">보통 선</option>
+              <option value="bold">굵은 선</option>
             </select>
           </label>
           <label>글꼴

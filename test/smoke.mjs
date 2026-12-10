@@ -17,7 +17,7 @@ const check = async (name, fn) => {
   }
 };
 
-const site = { enabled: true, theme: "calm", font: "hangul", avatars: "square", width: "full" };
+const site = { enabled: true, theme: "calm", layout: "zulip", icons: "regular", font: "hangul", avatars: "square", width: "full" };
 let page;
 
 await check("Zulip loads with no site registered", async () => {
@@ -37,6 +37,8 @@ await check("adding the site reaches the already-open tab", async () => {
   );
   assert.deepEqual(attrs, {
     "data-zr-theme": "calm",
+    "data-zr-layout": "zulip",
+    "data-zr-icons": "regular",
     "data-zr-font": "hangul",
     "data-zr-avatars": "square",
     "data-zr-width": "full",
@@ -81,6 +83,16 @@ await check("Zulip DOM is untouched (no extension elements)", async () => {
     () => document.querySelectorAll("[class*='zr-'], [id^='zr-']").length,
   );
   assert.equal(extra, 0);
+});
+
+await check("discord layout generates DM avatar rules without touching Zulip's DOM", async () => {
+  await setSite(env, { ...site, layout: "discord" });
+  await page.waitForFunction(() => document.documentElement.dataset.zrLayout === "discord");
+  await page.waitForFunction(() => /\/avatar\/\d+/.test(document.getElementById("zr-dynamic")?.textContent || ""));
+  const extra = await page.evaluate(() => document.body.querySelectorAll("[class*='zr-'], [id^='zr-']").length);
+  assert.equal(extra, 0);
+  await setSite(env, { ...site, layout: "zulip" });
+  await page.waitForFunction(() => !document.getElementById("zr-dynamic"));
 });
 
 await check("removing the site turns it off", async () => {

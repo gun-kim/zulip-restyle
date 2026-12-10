@@ -5,8 +5,15 @@ importScripts("sites.js");
 
 const SCRIPT_ID = "zr-main";
 const CONTENT = {
-  js: ["src/sites.js", "src/content.js"],
-  css: ["styles/themes.css", "styles/polish.css", "styles/layout.css"],
+  js: ["src/sites.js", "src/dynamic.js", "src/content.js"],
+  css: [
+    "styles/themes.css",
+    "styles/polish.css",
+    "styles/icons.css",
+    "styles/layout.css",
+    "styles/layout-notion.css",
+    "styles/layout-discord.css",
+  ],
 };
 
 async function grantedPatterns(sites) {
