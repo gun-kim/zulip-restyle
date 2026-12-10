@@ -5,8 +5,9 @@
 //
 //   node test/visual.mjs [--themes calm,ink] [--modes light,dark]
 //                        [--widths 1400,1000,700] [--screens all|core|id,id]
-//                        [--font on|off] [--density normal] [--width full]
-//                        [--geometry on|off] [--shots on|off]
+//                        [--font off|hangul|full] [--avatars square|round]
+//                        [--density normal] [--width full]
+//                        [--geometry on|off] [--shots on|off] [--warnings on|off]
 //
 // Geometry must not move at all unless an option that changes layout is on
 // (font, density, width); pass --geometry off for those runs.
@@ -25,12 +26,16 @@ const args = Object.fromEntries(
 const themes = (args.themes || "calm").split(",");
 const modes = (args.modes || "light,dark").split(",");
 const widths = (args.widths || "1400,1000,700").split(",").map(Number);
-const font = args.font === "on";
-const geometry = (args.geometry || (font || args.density || args.width ? "off" : "on")) === "on";
+const font = args.font || "off";
+const layoutChanging = font !== "off" || args.density || args.width;
+const geometry = (args.geometry || (layoutChanging ? "off" : "on")) === "on";
 const shots = (args.shots || "on") === "on";
+// The reading-width option narrows these on purpose.
+const skeletonIgnore = args.width === "narrow" ? [".message-list", "#compose-content"] : [];
 const site = {
   enabled: true,
   font,
+  avatars: args.avatars || "square",
   density: args.density || "normal",
   width: args.width || "full",
 };
@@ -68,16 +73,20 @@ for (const width of widths) {
           await waitForTheme(page, theme);
           const themed = await page.evaluate(capture);
           if (shots) await page.screenshot({ path: path.join(out, `${width}-${mode}-${screen.id}--${theme}.png`) });
-          const result = compare(stock, themed, { geometry });
-          const ids = result.issues.flatMap((i) => i.examples.map((e) => e.id)).filter((id) => id !== undefined);
+          const result = compare(stock, themed, { geometry, skeletonIgnore });
+          const all = [...result.issues, ...result.warnings];
+          const ids = all.flatMap((i) => i.examples.map((e) => e.id)).filter((id) => id !== undefined);
           const where = ids.length ? await page.evaluate(pathsFor, ids) : {};
-          for (const issue of result.issues) for (const e of issue.examples) if (e.id !== undefined) e.where ||= where[e.id];
+          for (const issue of all) for (const e of issue.examples) if (e.id !== undefined) e.where ||= where[e.id];
           const errors = env.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
           if (errors.length) result.issues.push({ kind: "page-error", count: errors.length, examples: errors.slice(0, 3) });
           if (result.issues.length) failures++;
           report.push({ tag, theme, ...result });
           const status = result.issues.length ? "FAIL" : "ok  ";
-          const detail = result.issues.map((i) => `${i.kind}×${i.count}`).join(" ");
+          const detail = [
+            ...result.issues.map((i) => `${i.kind}×${i.count}`),
+            ...result.warnings.map((w) => `(warn ${w.kind}×${w.count})`),
+          ].join(" ");
           console.log(`${status} ${tag} [${theme}] text=${result.textCount} min=${result.minContrast.toFixed(2)} ${detail}`);
         }
       } catch (e) {
@@ -92,7 +101,7 @@ for (const width of widths) {
 
 fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(report, null, 2));
 for (const r of report) {
-  for (const issue of r.issues || []) {
+  for (const issue of [...(r.issues || []), ...(args.warnings === "on" ? r.warnings || [] : [])]) {
     console.log(`\n${r.tag} [${r.theme}] ${issue.kind} ×${issue.count}`);
     for (const e of issue.examples) console.log("   ", JSON.stringify(e));
   }

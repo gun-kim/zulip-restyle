@@ -93,6 +93,7 @@ export async function waitForTheme(page, theme) {
     { timeout: 10000 },
   );
   await page.waitForTimeout(250); // let transitions settle
+  await page.evaluate(() => document.fonts.ready);
 }
 
 export async function setColorScheme(page, scheme) {

@@ -54,7 +54,19 @@
               <option value="narrow">좁게</option>
             </select>
           </label>
-          <label class="check"><input type="checkbox" data-field="font" /> 한글 글꼴 (Pretendard)</label>
+          <label>글꼴
+            <select data-field="font">
+              <option value="off">Zulip 기본</option>
+              <option value="hangul">한글만 Pretendard</option>
+              <option value="full">전체 Pretendard</option>
+            </select>
+          </label>
+          <label>아바타
+            <select data-field="avatars">
+              <option value="square">Zulip 기본</option>
+              <option value="round">원형</option>
+            </select>
+          </label>
         </div>
         <p class="theme-desc hint"></p>
       </li>

@@ -13,7 +13,8 @@
     if (!site || !site.enabled) return {};
     return {
       "data-zr-theme": site.theme,
-      "data-zr-font": site.font ? "on" : "off",
+      "data-zr-font": site.font,
+      "data-zr-avatars": site.avatars,
       "data-zr-density": site.density,
       "data-zr-width": site.width,
     };

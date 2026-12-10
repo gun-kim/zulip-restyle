@@ -1,1 +1,61 @@
-/* Stage 2: cosmetic rules (fonts, weights, radii). No layout properties. */
+/* Stage 2: cosmetic options. Nothing here sets display, position, size,
+   margin or padding; fonts are the only thing that can change text
+   metrics, and they are opt-in. */
+
+/* ---------- Fonts ----------
+   Chrome replaces __MSG_@@extension_id__ in content-script CSS. */
+
+@font-face {
+    font-family: "ZR Pretendard";
+    src: url("chrome-extension://__MSG_@@extension_id__/fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 45 920;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Same file, used only for Hangul. Latin text keeps Zulip's own font and
+   therefore its exact widths. */
+@font-face {
+    font-family: "ZR Pretendard Hangul";
+    src: url("chrome-extension://__MSG_@@extension_id__/fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 45 920;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+}
+
+@font-face {
+    font-family: "ZR JetBrains Mono";
+    src: url("chrome-extension://__MSG_@@extension_id__/fonts/JetBrainsMono.woff2") format("woff2-variations");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Zulip sets its UI font on body, and again with !important on popovers
+   ([data-tippy-root]), which live outside the app's tree. */
+html[data-zr-font="hangul"] body,
+html[data-zr-font="hangul"] [data-tippy-root] {
+    font-family: "ZR Pretendard Hangul", "Source Sans 3 VF", sans-serif !important;
+}
+
+html[data-zr-font="hangul"] :is(code, pre) {
+    font-family: "Source Code Pro", "ZR Pretendard Hangul", monospace;
+}
+
+html[data-zr-font="full"] body,
+html[data-zr-font="full"] [data-tippy-root] {
+    font-family: "ZR Pretendard", "Source Sans 3 VF", sans-serif !important;
+}
+
+html[data-zr-font="full"] :is(code, pre) {
+    font-family: "ZR JetBrains Mono", "Source Code Pro", "ZR Pretendard Hangul", monospace;
+}
+
+/* ---------- Avatars ----------
+   Zulip clips avatars with border-radius + overflow: hidden on these
+   wrappers, so only the radius changes; size and position stay. */
+
+html[data-zr-avatars="round"] :is(.inline_profile_picture, .user-profile-picture, .header-button-avatar) {
+    border-radius: 50%;
+}

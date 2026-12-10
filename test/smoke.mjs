@@ -17,7 +17,7 @@ const check = async (name, fn) => {
   }
 };
 
-const site = { enabled: true, theme: "calm", font: true, density: "normal", width: "full" };
+const site = { enabled: true, theme: "calm", font: "hangul", avatars: "square", density: "normal", width: "full" };
 let page;
 
 await check("Zulip loads with no site registered", async () => {
@@ -37,14 +37,15 @@ await check("adding the site reaches the already-open tab", async () => {
   );
   assert.deepEqual(attrs, {
     "data-zr-theme": "calm",
-    "data-zr-font": "on",
+    "data-zr-font": "hangul",
+    "data-zr-avatars": "square",
     "data-zr-density": "normal",
     "data-zr-width": "full",
   });
 });
 
 await check("option changes apply live", async () => {
-  await setSite(env, { ...site, density: "compact", font: false });
+  await setSite(env, { ...site, density: "compact", font: "off" });
   await page.waitForFunction(() => document.documentElement.dataset.zrDensity === "compact");
   assert.equal(await page.getAttribute("html", "data-zr-font"), "off");
 });
@@ -66,6 +67,14 @@ await check("registered script applies on reload, before Zulip renders", async (
   const early = await page.evaluate(() => document.documentElement.getAttribute("data-zr-theme"));
   assert.equal(early, "calm");
   await page.waitForSelector("#navbar-fixed-container", { timeout: 60000 });
+});
+
+await check("bundled Pretendard loads from the extension", async () => {
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.load('16px "ZR Pretendard Hangul"', "한글");
+    return document.fonts.check('16px "ZR Pretendard Hangul"', "한글");
+  });
+  assert.equal(loaded, true);
 });
 
 await check("Zulip DOM is untouched (no extension elements)", async () => {

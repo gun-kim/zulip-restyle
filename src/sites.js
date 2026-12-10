@@ -3,13 +3,18 @@
 // only defines globals prefixed with zr.
 //
 // A site is stored as:
-//   { host: "zulip.example.com" | "*.example.com",
-//     enabled: true, theme: "calm", font: true, density: "normal", width: "full" }
+//   { host: "zulip.example.com" | "*.example.com", enabled: true,
+//     theme: "calm",          // id in themes/themes.json
+//     font: "hangul",         // "off" | "hangul" | "full"
+//     avatars: "square",      // "square" (Zulip's) | "round"
+//     density: "normal",      // "compact" | "normal" | "relaxed"
+//     width: "full" }         // "full" (Zulip's) | "narrow"
 
 const ZR_DEFAULT_SITE = Object.freeze({
   enabled: true,
   theme: "calm",
-  font: true,
+  font: "hangul",
+  avatars: "square",
   density: "normal",
   width: "full",
 });

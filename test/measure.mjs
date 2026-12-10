@@ -3,6 +3,19 @@
 // page, before and after switching the theme, can be compared element by
 // element even if Zulip inserted or removed nodes in between.
 export function capture() {
+  const SKELETON = [
+    "#navbar-fixed-container",
+    ".app-main .column-left",
+    ".app-main .column-middle",
+    ".app-main .column-right",
+    "#message_feed_container",
+    ".message-list",
+    "#compose",
+    "#compose-content",
+    "#inbox-main",
+    "#recent_view_table",
+    "#settings_page",
+  ];
   const ids = (window.__zrIds ||= { map: new WeakMap(), next: 0 });
   const idOf = (el) => {
     let id = ids.map.get(el);
@@ -96,7 +109,36 @@ export function capture() {
     const sample = el.textContent.trim().replace(/\s+/g, " ").slice(0, 40);
     text.push([id, Math.round(ratio * 100) / 100, sample, hex(shown), hex(bg), path(el)]);
   }
-  return { geom, text, scrollWidth: document.documentElement.scrollWidth, vw };
+  // Overflow clipping: text cut off at the bottom (vclip) or at the end
+  // (hclip, usually an intended ellipsis).
+  const vclip = [];
+  const hclip = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (!el.firstChild || el.closest("svg")) continue;
+    const cs = getComputedStyle(el);
+    const ox = cs.overflowX;
+    const oy = cs.overflowY;
+    if (ox === "visible" && oy === "visible") continue;
+    if (el.clientHeight === 0 || !el.textContent.trim()) continue;
+    const r = el.getBoundingClientRect();
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh) continue;
+    // Scrollable boxes are meant to overflow; only hidden/clip cuts text.
+    if (/hidden|clip/.test(oy) && el.scrollHeight > el.clientHeight + 1) vclip.push(idOf(el));
+    if (/hidden|clip/.test(ox) && el.scrollWidth > el.clientWidth + 1) hclip.push(idOf(el));
+  }
+
+  // Layout skeleton: these boxes keep their horizontal position and width
+  // under every option except the ones meant to change them.
+  const skeleton = {};
+  for (const sel of SKELETON) {
+    const el = document.querySelector(sel);
+    if (!el) continue;
+    const b = el.getBoundingClientRect();
+    if (!b.width) continue;
+    skeleton[sel] = [Math.round(b.x), Math.round(b.width)];
+  }
+
+  return { geom, text, vclip, hclip, skeleton, scrollWidth: document.documentElement.scrollWidth, vw };
 }
 
 // Paths for a few ids, for readable reports.
@@ -120,7 +162,7 @@ export function pathsFor(idList) {
 }
 
 // Compares a stock capture with a themed one.
-export function compare(stock, themed, { geometry = true } = {}) {
+export function compare(stock, themed, { geometry = true, skeletonIgnore = [] } = {}) {
   const issues = [];
   if (geometry) {
     const before = new Map(stock.geom.map(([id, ...r]) => [id, r]));
@@ -150,6 +192,26 @@ export function compare(stock, themed, { geometry = true } = {}) {
   worse.sort((a, b) => a.ratio / a.stock - b.ratio / b.stock);
   if (worse.length) issues.push({ kind: "contrast", count: worse.length, examples: worse.slice(0, 6) });
 
+  const skeletonMoved = [];
+  for (const [sel, box] of Object.entries(themed.skeleton)) {
+    if (skeletonIgnore.includes(sel)) continue;
+    const b = stock.skeleton[sel];
+    if (b && (Math.abs(b[0] - box[0]) > 1 || Math.abs(b[1] - box[1]) > 1)) {
+      skeletonMoved.push({ selector: sel, before: b, after: box });
+    }
+  }
+  if (skeletonMoved.length) issues.push({ kind: "layout", count: skeletonMoved.length, examples: skeletonMoved });
+
+  const wasClipped = new Set(stock.vclip);
+  const clipped = themed.vclip.filter((id) => !wasClipped.has(id)).map((id) => ({ id }));
+  if (clipped.length) issues.push({ kind: "clipped", count: clipped.length, examples: clipped.slice(0, 5) });
+
+  // New ellipsis truncation is reported but not a failure: a different
+  // font can make a long channel name one word shorter.
+  const wasTruncated = new Set(stock.hclip);
+  const truncated = themed.hclip.filter((id) => !wasTruncated.has(id)).map((id) => ({ id }));
+  const warnings = truncated.length ? [{ kind: "truncated", count: truncated.length, examples: truncated.slice(0, 5) }] : [];
+
   const minThemed = themed.text.reduce((m, t) => Math.min(m, t[1]), Infinity);
-  return { issues, textCount: themed.text.length, minContrast: minThemed };
+  return { issues, warnings, textCount: themed.text.length, minContrast: minThemed };
 }
