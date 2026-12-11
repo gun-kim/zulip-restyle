@@ -51,13 +51,23 @@ export async function launch({ width = 1400, height = 900, colorScheme = "light"
 }
 
 // Sets the site entry for the test host. null removes it (stock Zulip).
+// chrome.storage.sync allows 120 writes a minute; a long visual run can
+// reach that, so on the quota error wait for the minute to pass and retry.
 export async function setSite(env, site) {
-  await env.worker.evaluate(
-    async ({ host, site }) => {
-      await chrome.storage.sync.set({ sites: site ? [{ host, ...site }] : [] });
-    },
-    { host: HOST, site },
-  );
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await env.worker.evaluate(
+        async ({ host, site }) => {
+          await chrome.storage.sync.set({ sites: site ? [{ host, ...site }] : [] });
+        },
+        { host: HOST, site },
+      );
+      return;
+    } catch (e) {
+      if (attempt >= 2 || !/MAX_WRITE_OPERATIONS_PER_MINUTE/.test(e.message)) throw e;
+      await new Promise((r) => setTimeout(r, 61000));
+    }
+  }
 }
 
 export async function login(env) {
