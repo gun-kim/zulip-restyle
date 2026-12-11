@@ -16,6 +16,7 @@ run node test/unit-sites.mjs
 run node test/smoke.mjs
 run node test/options.mjs
 run node test/shell.mjs
+run node test/shell-notion.mjs
 
 if [ "$QUICK" = 1 ]; then
   run node test/visual.mjs --themes calm,midnight --screens core --widths 1400 --shots off
@@ -28,7 +29,7 @@ else
   run node test/visual.mjs --themes calm --icons regular --shots off
   for layout in notion discord; do
     run node test/visual.mjs --themes paper,midnight --layout "$layout" --icons regular --font hangul \
-      --avatars round --width narrow --widths 1900,1400,1000,700 --modes light,zulip-dark --shots off
+      --avatars round --widths 1900,1400,1000,700 --modes light,zulip-dark --shots off
   done
   run node test/visual.mjs --themes midnight --layout discord --icons bold --font full \
     --zulip-lang ko --zulip-font-size 14 --zulip-line-height 120 --screens core --widths 1400 --shots off

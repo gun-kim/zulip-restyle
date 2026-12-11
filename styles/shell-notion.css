@@ -1,0 +1,326 @@
+/* Styles inside the Notion shell's shadow roots (src/shell-notion.js).
+   Colors come from Zulip's variables, so the shell follows the chosen
+   color theme and Zulip's light/dark setting. */
+
+:host {
+    --side-bg: light-dark(
+        color-mix(in oklab, var(--color-background) 97%, black),
+        color-mix(in oklab, var(--color-background) 92%, black)
+    );
+    --page-bg: var(--color-background-stream-message-content);
+    --text: var(--color-text-default);
+    --text-muted: color-mix(in oklab, var(--color-text-default) 70%, var(--side-bg));
+    --hover: color-mix(in oklab, var(--color-text-default) 7%, transparent);
+    --selected: color-mix(in oklab, var(--color-text-default) 11%, transparent);
+
+    color: var(--text);
+    font-size: var(--base-font-size-px, 14px);
+    line-height: 1.35;
+}
+
+*,
+*::before {
+    box-sizing: border-box;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+.icon {
+    flex: none;
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    background-color: currentcolor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+/* ---------- Sidebar ---------- */
+
+:host(zr-notion-sidebar) {
+    display: block;
+    background: var(--side-bg);
+    box-shadow: inset -1px 0 0 color-mix(in oklab, var(--text) 8%, transparent);
+}
+
+.sidebar {
+    height: 100%;
+    overflow-y: auto;
+    padding: 0 6px 24px;
+    scrollbar-width: thin;
+}
+
+.workspace {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--header-height, 40px);
+    padding: 0 8px;
+    font-weight: 650;
+}
+
+.ws-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: oklch(0.5 0.1 var(--hue, 250));
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    object-fit: cover;
+}
+
+.ws-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.group {
+    margin-top: 10px;
+}
+
+.section-label {
+    padding: 6px 8px 2px;
+    color: var(--text-muted);
+    font-size: 0.8em;
+    font-weight: 600;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--text-muted);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.row:hover {
+    background: var(--hover);
+}
+
+.row.active {
+    background: var(--selected);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.row.bold {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.row.muted {
+    opacity: 0.6;
+}
+
+.row .label {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.row.page {
+    padding-left: 2px;
+}
+
+.row.sub {
+    padding-left: 22px;
+}
+
+.caret,
+.caret-space {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+}
+
+.caret {
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.caret:hover {
+    background: var(--hover);
+}
+
+.caret .icon {
+    width: 0.9em;
+    height: 0.9em;
+    transition: rotate 0.12s ease;
+}
+
+.caret.open .icon {
+    rotate: 90deg;
+}
+
+/* A page icon: the channel's own color in a soft rounded square. */
+.page-icon {
+    --tint: var(--text-muted);
+
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: color-mix(in oklab, var(--tint) 18%, transparent);
+    color: var(--tint);
+}
+
+.page-icon .icon {
+    width: 0.85em;
+    height: 0.85em;
+}
+
+.page-icon.plain {
+    background: none;
+    color: var(--text-muted);
+}
+
+.page-icon.avatar {
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--hover);
+}
+
+.page-icon.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.count {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 0.8em;
+    font-weight: 600;
+}
+
+.row.bold .count,
+.count.mention {
+    color: var(--text);
+}
+
+.sub-empty {
+    padding: 4px 8px 4px 50px;
+    color: var(--text-muted);
+    font-size: 0.85em;
+}
+
+.footer {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in oklab, var(--text) 8%, transparent);
+}
+
+/* ---------- Page header ---------- */
+
+:host(zr-notion-page) {
+    display: block;
+}
+
+.crumbs {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: var(--crumbs-width, 100%);
+    height: var(--bar-height, 40px);
+    margin-left: var(--crumbs-offset, 0px);
+    overflow: hidden;
+    padding: 0 12px;
+    /* Opaque, like the bar it sits on; Zulip's hidden header is under it. */
+    background: var(--color-background-navbar);
+    color: var(--text-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.crumb {
+    overflow: hidden;
+    max-width: 16em;
+    padding: 2px 4px;
+    border-radius: 4px;
+    color: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+}
+
+a.crumb:hover {
+    background: var(--hover);
+    color: var(--text);
+}
+
+.crumb:last-child {
+    color: var(--text);
+}
+
+.sep {
+    color: color-mix(in oklab, var(--text) 35%, transparent);
+}
+
+.page-head {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: var(--zr-page-band, 96px);
+    padding: 0 28px;
+    background: var(--page-bg);
+    border-bottom: 1px solid color-mix(in oklab, var(--text) 8%, transparent);
+}
+
+.page-icon.big {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+}
+
+.page-icon.big .icon {
+    width: 26px;
+    height: 26px;
+}
+
+.page-text {
+    min-width: 0;
+}
+
+.page-title {
+    margin: 0;
+    overflow: hidden;
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.page-desc {
+    margin: 4px 0 0;
+    overflow: hidden;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

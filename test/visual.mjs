@@ -35,9 +35,9 @@ const geometry = (args.geometry || (layoutChanging ? "off" : "on")) === "on";
 const shots = (args.shots || "on") === "on";
 // The reading-width option moves every column on purpose; the alignment
 // rules still apply.
-// The Discord layout gives the left column to its own shell, which moves
-// every column on purpose too.
-const skeletonIgnore = args.width === "narrow" || args.layout === "discord" ? ["*"] : [];
+// The Discord and Notion layouts give the left column to their own
+// shells, which moves every column on purpose too.
+const skeletonIgnore = args.width === "narrow" || ["discord", "notion"].includes(args.layout) ? ["*"] : [];
 const site = {
   enabled: true,
   layout: layoutPreset,

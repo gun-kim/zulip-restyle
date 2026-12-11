@@ -176,7 +176,9 @@ html[data-zr-layout="discord"] body {
     );
 }
 
-html[data-zr-layout="discord"] :is(.app-main .column-middle, #main_div) {
+/* The strip above each sticky recipient bar too, where scrolled text
+   would otherwise show through. */
+html[data-zr-layout="discord"] :is(.app-main .column-middle, #main_div, .message_header) {
     background-color: var(--color-background-stream-message-content);
 }
 

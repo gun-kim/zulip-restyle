@@ -37,7 +37,9 @@
 html[data-zr-font="hangul"] body,
 html[data-zr-font="hangul"] [data-tippy-root],
 html[data-zr-font="hangul"] zr-discord-shell,
-html[data-zr-font="hangul"] zr-discord-members {
+html[data-zr-font="hangul"] zr-discord-members,
+html[data-zr-font="hangul"] zr-notion-sidebar,
+html[data-zr-font="hangul"] zr-notion-page {
     font-family: "ZR Pretendard Hangul", "Source Sans 3 VF", sans-serif !important;
 }
 
@@ -48,7 +50,9 @@ html[data-zr-font="hangul"] :is(code, pre) {
 html[data-zr-font="full"] body,
 html[data-zr-font="full"] [data-tippy-root],
 html[data-zr-font="full"] zr-discord-shell,
-html[data-zr-font="full"] zr-discord-members {
+html[data-zr-font="full"] zr-discord-members,
+html[data-zr-font="full"] zr-notion-sidebar,
+html[data-zr-font="full"] zr-notion-page {
     font-family: "ZR Pretendard", "Source Sans 3 VF", sans-serif !important;
 }
 
