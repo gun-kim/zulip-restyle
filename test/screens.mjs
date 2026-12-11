@@ -116,6 +116,14 @@ export function screens() {
         await p.waitForTimeout(400);
       },
     },
+    {
+      // A modal: the logged-in user's profile.
+      id: "user-profile",
+      open: async (p) => {
+        const me = await p.evaluate(async () => (await (await fetch("/json/users/me")).json()).user_id);
+        await go(p, `#user/${me}`, "#user-profile-modal .modal__container");
+      },
+    },
     { id: "settings-profile", open: (p) => go(p, "#settings/profile", "#settings_page") },
     { id: "settings-preferences", open: (p) => go(p, "#settings/preferences", "#settings_page") },
     { id: "org-settings", open: (p) => go(p, "#organization/organization-profile", "#settings_page") },
