@@ -986,3 +986,42 @@ html[data-zr-layout="notion"] .tab-switcher .ind-tab.selected {
     color: var(--color-text-default);
     font-weight: 500;
 }
+
+/* ---------- Modals ----------
+   A white sheet with the popover shadow and hairline bars; tabs as words
+   with the chosen one underlined, as in Notion's dialogs; the cancel
+   button a borderless grey field. */
+
+html[data-zr-layout="notion"]:root {
+    --color-background-modal: var(--color-background-stream-message-content);
+    --color-background-modal-bar: var(--color-background-stream-message-content);
+    --color-border-modal: color-mix(in oklab, var(--color-text-default) 9%, transparent);
+    --color-border-modal-bar: var(--zr-hairline);
+    --color-exit-button-background: var(--zr-wash);
+    --color-exit-button-background-interactive: color-mix(in oklab, var(--color-text-default) 9%, transparent);
+    --color-exit-button-border: transparent;
+}
+
+html[data-zr-layout="notion"] .micromodal .modal__container {
+    border-radius: 8px;
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--color-text-default) 9%, transparent),
+        0 9px 24px color-mix(in oklab, black 16%, transparent);
+}
+
+html[data-zr-layout="notion"] .micromodal .modal__header {
+    border-bottom: 1px solid var(--zr-hairline);
+}
+
+html[data-zr-layout="notion"] .micromodal .tab-switcher .ind-tab {
+    border-radius: 0;
+}
+
+html[data-zr-layout="notion"] .micromodal .tab-switcher .ind-tab.selected {
+    background: transparent;
+    box-shadow: inset 0 -2px 0 var(--color-text-default);
+}
+
+html[data-zr-layout="notion"] .micromodal :is(.modal__button, .dialog_submit_button, .dialog_exit_button) {
+    border-radius: 6px;
+}
