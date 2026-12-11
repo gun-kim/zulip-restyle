@@ -1,7 +1,7 @@
 // Discord layout shell: does the navigation it draws actually work?
 //   node test/shell.mjs
 import assert from "node:assert/strict";
-import { launch, login, setSite, waitForTheme, BASE } from "./lib.mjs";
+import { launch, login, setSite, waitForTheme, overlaysCovered, BASE } from "./lib.mjs";
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // local test server
 const SITE = { enabled: true, theme: "midnight", layout: "discord", icons: "regular", font: "hangul", avatars: "square", width: "full" };
@@ -173,6 +173,10 @@ await check("the settings button opens Zulip's settings", async () => {
   await page.waitForSelector("#settings_page", { state: "visible" });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
+});
+
+await check("Zulip's full-window screens (settings, channels, drafts, profile) are not covered", async () => {
+  assert.deepEqual(await overlaysCovered(page), []);
 });
 
 await check("collapsing the left sidebar steps the shell aside for Zulip's layout", async () => {

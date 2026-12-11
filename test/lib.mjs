@@ -142,3 +142,42 @@ export function outDir(name) {
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
+
+// Zulip's full-window screens (settings, channel settings, drafts, a user's
+// profile). Returns the spots on them that something else is drawn over,
+// e.g. a layout shell, as "screen: element".
+export async function overlaysCovered(page) {
+  const screens = [
+    ["#settings/preferences", "#settings_overlay_container .sidebar li, #settings_overlay_container .tab-container, #settings_page .settings-section.show"],
+    ["#channels/subscribed", "#subscription_overlay .stream-row, #subscription_overlay .right"],
+    ["#drafts", "#draft_overlay .draft-row, #draft_overlay .overlay-content"],
+    ["#user/8", "#user-profile-modal .modal__container"],
+  ];
+  const covered = [];
+  for (const [hash, sel] of screens) {
+    await page.evaluate((h) => (location.hash = h), hash);
+    await page.waitForTimeout(1500);
+    const hits = await page.evaluate((sel) => {
+      const out = [];
+      const els = [...document.querySelectorAll(sel)].filter((e) => e.getBoundingClientRect().width > 0);
+      if (!els.length) return ["(nothing found to probe)"];
+      for (const e of els.slice(0, 20)) {
+        const b = e.getBoundingClientRect();
+        for (const x of [b.left + 8, b.left + b.width / 2, b.right - 8]) {
+          const y = b.top + Math.min(8, b.height / 2);
+          if (x < 0 || x >= innerWidth || y < 0 || y >= innerHeight) continue;
+          const hit = document.elementFromPoint(x, y);
+          if (hit && !e.contains(hit) && !hit.contains(e) && !hit.closest(".overlay, .micromodal")) {
+            out.push(hit.tagName.toLowerCase() + (hit.id ? "#" + hit.id : ""));
+          }
+        }
+      }
+      return [...new Set(out)];
+    }, sel);
+    for (const h of hits) covered.push(`${hash}: ${h}`);
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Escape");
+    await page.evaluate(() => (location.hash = "#inbox"));
+    await page.waitForTimeout(600);
+  }
+  return covered;
+}

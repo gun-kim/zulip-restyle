@@ -60,7 +60,9 @@ html:has(body.hide-right-sidebar) zr-discord-members {
 
 zr-discord-shell {
     position: fixed;
-    z-index: 105;
+    /* Under Zulip's full-window screens (settings, channels, drafts),
+       which sit at 105. */
+    z-index: 104;
     top: var(--navbar-alerts-wrapper-height, 0px);
     bottom: 0;
     left: 0;
