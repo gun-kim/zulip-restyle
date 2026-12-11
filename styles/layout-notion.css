@@ -853,3 +853,53 @@ html[data-zr-layout="notion"] .rendered_markdown .spoiler-block .spoiler-header 
     border-color: transparent;
     font-weight: 500;
 }
+
+/* ---------- Poll and to-do widgets ----------
+   Vote counts as small grey boxes (yours in the accent), inputs and
+   buttons as borderless grey fields, as in a Notion page. */
+
+html[data-zr-layout="notion"] .widget-content .poll-question-header {
+    font-weight: 600;
+}
+
+html[data-zr-layout="notion"] .widget-content .poll-vote {
+    border: 1px solid var(--zr-hairline);
+    border-radius: 4px;
+    background-color: var(--zr-wash);
+    color: var(--color-text-default);
+}
+
+html[data-zr-layout="notion"] .widget-content .poll-vote:hover {
+    border-color: color-mix(in oklab, var(--color-text-default) 25%, transparent);
+}
+
+html[data-zr-layout="notion"] .widget-content .poll-vote.current-user-vote {
+    border-color: color-mix(in oklab, var(--zr-accent) 45%, transparent);
+    background-color: color-mix(in oklab, var(--zr-accent) 16%, transparent);
+}
+
+html[data-zr-layout="notion"] .widget-content :is(input[type="text"], input:not([type]), input.poll-option, input.add-task, input.add-desc) {
+    border-color: transparent;
+    border-radius: 4px;
+    background-color: var(--zr-wash);
+}
+
+html[data-zr-layout="notion"] .widget-content :is(input[type="text"], input:not([type]), input.poll-option, input.add-task, input.add-desc):focus {
+    border-color: var(--zr-hairline);
+    background-color: var(--color-background-stream-message-content);
+}
+
+html[data-zr-layout="notion"] .widget-content button:not(.poll-vote) {
+    border-color: transparent;
+    border-radius: 4px;
+    background-color: var(--zr-wash);
+    color: var(--color-text-default);
+}
+
+html[data-zr-layout="notion"] .widget-content button:not(.poll-vote):hover {
+    background-color: color-mix(in oklab, var(--color-text-default) 9%, transparent);
+}
+
+html[data-zr-layout="notion"] .widget-content input[type="checkbox"] {
+    accent-color: var(--zr-accent);
+}
