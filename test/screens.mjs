@@ -70,7 +70,9 @@ export function screens() {
         await p.waitForSelector("#compose-textarea", { state: "visible" });
         await p.fill("#compose-textarea", "");
         await p.type("#compose-textarea", "@상");
-        await p.waitForSelector(".typeahead.dropdown-menu li", { state: "visible" });
+        // Search keeps its own (hidden) suggestion list in the page; wait
+        // for a visible item, i.e. the compose box's.
+        await p.locator(".typeahead.dropdown-menu li:visible").first().waitFor();
         await p.waitForTimeout(400);
       },
     },
