@@ -771,3 +771,24 @@ html[data-zr-layout="notion"] .emoji-popover-subheading {
 html[data-zr-layout="notion"] .emoji-popover-emoji {
     border-radius: 4px;
 }
+
+/* ---------- Menu items ----------
+   Notion's menus: grey icons, shortcuts as plain grey letters at the end
+   instead of keycaps, a bit more air around each item. */
+
+html[data-zr-layout="notion"]:root {
+    --color-border-popover-hotkey-hint: transparent;
+}
+
+html[data-zr-layout="notion"] .popover-menu-icon {
+    color: color-mix(in oklab, var(--color-text-default) 55%, transparent);
+}
+
+html[data-zr-layout="notion"] .popover-menu-link {
+    margin-inline: 4px;
+    padding-block: 5px;
+}
+
+html[data-zr-layout="notion"] .popover-menu-hotkey-hint {
+    padding-inline: 2px;
+}
