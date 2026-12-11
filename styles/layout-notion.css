@@ -903,3 +903,86 @@ html[data-zr-layout="notion"] .widget-content button:not(.poll-vote):hover {
 html[data-zr-layout="notion"] .widget-content input[type="checkbox"] {
     accent-color: var(--zr-accent);
 }
+
+/* ---------- Full-window screens: settings, channels, drafts ----------
+   As Notion's settings window: a white sheet with the popover shadow, a
+   light grey menu on the left with borderless rows, sentence-case titles
+   over hairlines, and tabs as plain words with the chosen one shaded. */
+
+html[data-zr-layout="notion"]:root {
+    --zr-menu-bg: color-mix(in oklab, var(--color-text-default) 3%, var(--color-background-stream-message-content));
+    --color-background-tab-switcher-ind-tab: transparent;
+    --color-border-tab-switcher-ind-tab: transparent;
+    --color-background-tab-switcher-ind-tab-selected: color-mix(in oklab, var(--color-text-default) 9%, transparent);
+    --color-border-tab-switcher-ind-tab-selected: transparent;
+    --color-background-tab-picker-container: var(--zr-wash);
+}
+
+html[data-zr-layout="notion"] :is(#settings_page, .two-pane-settings-container, .overlay-messages-container) {
+    border-radius: 8px;
+    background-color: var(--color-background-stream-message-content);
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--color-text-default) 9%, transparent),
+        0 9px 24px color-mix(in oklab, black 16%, transparent);
+    overflow: hidden;
+}
+
+html[data-zr-layout="notion"] :is(
+    #settings_page .settings-header,
+    .two-pane-settings-header,
+    .overlay-messages-header
+) {
+    border-bottom: 1px solid var(--zr-hairline);
+    background-color: var(--color-background-stream-message-content);
+}
+
+html[data-zr-layout="notion"] :is(
+    #settings_page .settings-header,
+    .two-pane-settings-header,
+    .overlay-messages-header h1
+) :is(.header-prefix, .section, .subscriptions-title),
+html[data-zr-layout="notion"] .overlay-messages-header h1 {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html[data-zr-layout="notion"] :is(#settings_page .sidebar-wrapper, #settings_page .tab-container, .two-pane-settings-content > .left) {
+    background-color: var(--zr-menu-bg);
+}
+
+html[data-zr-layout="notion"] .two-pane-settings-content > .right {
+    border-left: 1px solid var(--zr-hairline);
+}
+
+html[data-zr-layout="notion"] #settings_page #settings_content {
+    background-color: var(--color-background-stream-message-content);
+}
+
+html[data-zr-layout="notion"] #settings_page .sidebar .sidebar-item {
+    margin: 1px 8px;
+    border-color: transparent;
+    border-radius: 4px;
+    background: transparent;
+}
+
+html[data-zr-layout="notion"] #settings_page .sidebar .sidebar-item:hover {
+    background-color: color-mix(in oklab, var(--color-text-default) 5%, transparent);
+}
+
+html[data-zr-layout="notion"] #settings_page .sidebar .sidebar-item.active {
+    background-color: color-mix(in oklab, var(--color-text-default) 8%, transparent);
+    font-weight: 500;
+}
+
+html[data-zr-layout="notion"] #settings_page .sidebar .sidebar-item-icon {
+    color: color-mix(in oklab, var(--color-text-default) 55%, transparent);
+}
+
+html[data-zr-layout="notion"] .tab-switcher .ind-tab {
+    color: color-mix(in oklab, var(--color-text-default) 75%, transparent);
+}
+
+html[data-zr-layout="notion"] .tab-switcher .ind-tab.selected {
+    color: var(--color-text-default);
+    font-weight: 500;
+}
