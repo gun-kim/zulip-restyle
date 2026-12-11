@@ -444,12 +444,16 @@ html[data-zr-layout="notion"]:root {
     --color-background-active-popover-menu: color-mix(in oklab, var(--color-text-default) 9%, transparent);
     --color-border-emoji-picker-tippy-arrow: transparent;
 
-    /* Reaction chips: hairline outline; yours tinted with the accent. */
-    --color-message-reaction-border: color-mix(in oklab, var(--color-text-default) 14%, transparent);
-    --color-message-reaction-background: transparent;
-    --color-message-reaction-background-hover: color-mix(in oklab, var(--color-text-default) 6%, transparent);
-    --color-message-reaction-border-reacted: color-mix(in oklab, var(--zr-accent) 55%, transparent);
-    --color-message-reaction-background-reacted: color-mix(in oklab, var(--zr-accent) 10%, transparent);
+    /* Reaction chips: borderless grey; yours a light accent wash. The
+       border stays (transparent) so chips keep Zulip's size. */
+    --color-message-reaction-border: transparent;
+    --color-message-reaction-background: color-mix(in oklab, var(--color-text-default) 6%, transparent);
+    --color-message-reaction-background-hover: color-mix(in oklab, var(--color-text-default) 11%, transparent);
+    --color-message-reaction-border-reacted: transparent;
+    --color-message-reaction-background-reacted: color-mix(in oklab, var(--zr-accent) 16%, transparent);
+    --color-message-reaction-shadow-inner: transparent;
+    --color-message-reaction-button-border-hover: transparent;
+    --color-message-reaction-button-background-hover: color-mix(in oklab, var(--color-text-default) 6%, transparent);
 
     /* Mentions read as linked names, not badges. */
     --color-background-text-direct-mention: color-mix(in oklab, var(--color-text-default) 6%, transparent);
@@ -506,8 +510,12 @@ html[data-zr-layout="notion"] .popover-filter-input-wrapper .popover-filter-inpu
     background-color: color-mix(in oklab, var(--color-text-default) 4%, var(--zr-float));
 }
 
-html[data-zr-layout="notion"] .message_reaction {
+html[data-zr-layout="notion"] :is(.message_reaction, .reaction_button) {
     border-radius: 12px;
+}
+
+html[data-zr-layout="notion"] .message_reaction.reacted:hover {
+    background-color: color-mix(in oklab, var(--zr-accent) 24%, transparent);
 }
 
 html[data-zr-layout="notion"] .user-mention,
