@@ -134,6 +134,13 @@ function themeBlock(id, theme) {
     const stockLight = resolveMode(v.base, "light");
     const light = pinned?.light ?? transformValue(stockLight, theme, "light");
     if (light === stockLight && dark === stockDark) continue;
+    if (/^(inherit|initial|unset|currentcolor)$/i.test(light.trim()) && light === stockLight) {
+      // light-dark() only takes colors, so a keyword light side such as
+      // Zulip's light-dark(inherit, ...) can't be rebuilt. Keep Zulip's own
+      // value in light mode and change only the dark one.
+      if (dark !== stockDark) darkOnly.push(`    ${name}: ${dark};`);
+      continue;
+    }
     both.push(`    ${name}: ${light === dark ? light : `light-dark(${light}, ${dark})`};`);
   }
   for (const name of Object.keys(theme.overrides || {})) {

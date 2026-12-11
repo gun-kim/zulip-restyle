@@ -2559,7 +2559,6 @@ html[data-zr-theme="dimmed"]:root {
     --color-dropdown-item: light-dark(#2f3439, #bcc4d0);
     --color-dropdown-item-link-underline: light-dark(rgb(47 52 57 / 60%), rgb(188 196 208 / 60%));
     --color-error-main-view-banner: light-dark(hsl(4deg 58% 33%), #f5aeab);
-    --color-error-main-view-banner-action-button: light-dark(inherit, #f29691);
     --color-error-main-view-banner-close-button: light-dark(hsl(4deg 58% 33% / 50%), rgb(242 150 145 / 50%));
     --color-error-main-view-banner-close-button-active: light-dark(hsl(4deg 58% 33% / 75%), rgb(242 150 145 / 75%));
     --color-error-main-view-banner-close-button-hover: light-dark(hsl(4deg 58% 33%), #f29691);
@@ -2591,7 +2590,6 @@ html[data-zr-theme="dimmed"]:root {
     --color-info-density-button-icon: light-dark(#505862, rgb(255 255 255 / 80%));
     --color-info-density-control-border: light-dark(rgb(0 0 0 / 20%), rgb(226 232 240 / 20%));
     --color-info-main-view-banner: light-dark(hsl(204deg 49% 29%), #b2d4ed);
-    --color-info-main-view-banner-action-button: light-dark(inherit, #87bce3);
     --color-info-main-view-banner-close-button: light-dark(hsl(204deg 49% 29% / 50%), rgb(135 188 227 / 50%));
     --color-info-main-view-banner-close-button-active: light-dark(hsl(204deg 49% 29% / 75%), rgb(135 188 227 / 75%));
     --color-info-main-view-banner-close-button-hover: light-dark(hsl(204deg 49% 29%), #87bce3);
@@ -2815,7 +2813,6 @@ html[data-zr-theme="dimmed"]:root {
     --color-vdots-hover: light-dark(#001529, #bdd7fd);
     --color-vdots-visible: light-dark(#2f517d, #829fca);
     --color-warning-main-view-banner: light-dark(hsl(38deg 44% 27%), #e5deb7);
-    --color-warning-main-view-banner-action-button: light-dark(inherit, #cdbe73);
     --color-warning-main-view-banner-close-button: light-dark(hsl(38deg 44% 27% / 50%), rgb(205 190 115 / 50%));
     --color-warning-main-view-banner-close-button-active: light-dark(hsl(38deg 44% 27% / 75%), rgb(205 190 115 / 75%));
     --color-warning-main-view-banner-close-button-hover: light-dark(hsl(38deg 44% 27%), #cdbe73);
@@ -2847,19 +2844,25 @@ html[data-zr-theme="dimmed"]:root {
 
 html[data-zr-theme="dimmed"].dark-theme:root {
     --color-background-notification-table-thead: rgb(0 0 0 / 20%);
+    --color-error-main-view-banner-action-button: #f29691;
+    --color-info-main-view-banner-action-button: #87bce3;
     --color-recipient-bar-controls-spinner: #ffffff;
     --color-text-empty-list-message: #a8b1bd;
     --color-text-other-mention: rgb(255 255 255 / 80%);
     --color-text-sender-name: rgb(255 255 255 / 85%);
+    --color-warning-main-view-banner-action-button: #cdbe73;
 }
 
 @media screen and (prefers-color-scheme: dark) {
     html[data-zr-theme="dimmed"].color-scheme-automatic:root {
         --color-background-notification-table-thead: rgb(0 0 0 / 20%);
+        --color-error-main-view-banner-action-button: #f29691;
+        --color-info-main-view-banner-action-button: #87bce3;
         --color-recipient-bar-controls-spinner: #ffffff;
         --color-text-empty-list-message: #a8b1bd;
         --color-text-other-mention: rgb(255 255 255 / 80%);
         --color-text-sender-name: rgb(255 255 255 / 85%);
+        --color-warning-main-view-banner-action-button: #cdbe73;
     }
 }
 
