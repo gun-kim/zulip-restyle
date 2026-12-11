@@ -298,3 +298,104 @@ html[data-zr-layout="notion"] #left-sidebar .unread_count:is(.normal-count, .qui
     color: var(--color-text-default);
     font-weight: 600;
 }
+
+/* ---------- Popovers, search, mentions, reactions ----------
+   Zulip's floating parts as Notion draws them: white sheets with a fine
+   outline and layered shadow, a grey wash on the item under the pointer,
+   quiet chips. Colors through Zulip's variables; radii, shadows and the
+   highlighted item through selectors. */
+
+html[data-zr-layout="notion"]:root {
+    --zr-accent: var(--color-compose-send-button-background);
+    --zr-float: var(--color-background-stream-message-content);
+
+    --color-background-popover: var(--zr-float);
+    --color-background-popover-menu: var(--zr-float);
+    --color-background-emoji-picker-popover: var(--zr-float);
+    --color-border-popover-menu: transparent;
+    --color-border-popover-menu-separator: color-mix(in oklab, var(--color-text-default) 9%, transparent);
+    --color-background-hover-popover-menu: color-mix(in oklab, var(--color-text-default) 6%, transparent);
+    --color-background-active-popover-menu: color-mix(in oklab, var(--color-text-default) 9%, transparent);
+    --color-border-emoji-picker-tippy-arrow: transparent;
+
+    /* Reaction chips: hairline outline; yours tinted with the accent. */
+    --color-message-reaction-border: color-mix(in oklab, var(--color-text-default) 14%, transparent);
+    --color-message-reaction-background: transparent;
+    --color-message-reaction-background-hover: color-mix(in oklab, var(--color-text-default) 6%, transparent);
+    --color-message-reaction-border-reacted: color-mix(in oklab, var(--zr-accent) 55%, transparent);
+    --color-message-reaction-background-reacted: color-mix(in oklab, var(--zr-accent) 10%, transparent);
+
+    /* Mentions read as linked names, not badges. */
+    --color-background-text-direct-mention: color-mix(in oklab, var(--color-text-default) 6%, transparent);
+    --color-background-text-hover-direct-mention: color-mix(in oklab, var(--color-text-default) 11%, transparent);
+    --color-background-text-group-mention: color-mix(in oklab, var(--color-text-default) 6%, transparent);
+    --color-background-text-hover-group-mention: color-mix(in oklab, var(--color-text-default) 11%, transparent);
+
+    --color-background-search: color-mix(in oklab, var(--color-text-default) 5%, var(--zr-float));
+    --color-background-input-pill-search: color-mix(in oklab, var(--color-text-default) 8%, transparent);
+}
+
+html[data-zr-layout="notion"] .tippy-box[data-theme="popover-menu"],
+html[data-zr-layout="notion"] .typeahead.dropdown-menu {
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--zr-float);
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--color-text-default) 9%, transparent),
+        0 3px 6px color-mix(in oklab, black 8%, transparent),
+        0 9px 24px color-mix(in oklab, black 16%, transparent);
+}
+
+html[data-zr-layout="notion"] .popover-menu-link {
+    border-radius: 4px;
+}
+
+/* The item under the pointer or the keyboard: a grey wash, no ring.
+   Zulip outlines the keyboard item with !important but takes the color
+   from --color-outline-focus, so popovers set that to transparent. */
+html[data-zr-layout="notion"] :is(.popover-menu, .typeahead-menu) {
+    --color-outline-focus: transparent;
+}
+
+html[data-zr-layout="notion"] .typeahead.dropdown-menu {
+    --background-color-active-typeahead-item: color-mix(in oklab, var(--color-text-default) 7%, transparent);
+}
+
+html[data-zr-layout="notion"] .popover-menu-link:is(:hover, :focus, :focus-visible) {
+    outline: none;
+    background-color: color-mix(in oklab, var(--color-text-default) 7%, transparent);
+}
+
+html[data-zr-layout="notion"] .typeahead-menu li > a {
+    border-radius: 4px;
+}
+
+html[data-zr-layout="notion"] .tippy-box:not([data-theme]) {
+    border-radius: 4px;
+}
+
+html[data-zr-layout="notion"] .popover-filter-input-wrapper .popover-filter-input {
+    border-color: color-mix(in oklab, var(--color-text-default) 12%, transparent);
+    border-radius: 4px;
+    background-color: color-mix(in oklab, var(--color-text-default) 4%, var(--zr-float));
+}
+
+html[data-zr-layout="notion"] .message_reaction {
+    border-radius: 12px;
+}
+
+html[data-zr-layout="notion"] .user-mention,
+html[data-zr-layout="notion"] .user-group-mention {
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+html[data-zr-layout="notion"] #searchbox_form.expanded #searchbox-input-container {
+    border-radius: 6px;
+}
+
+/* While Zulip's search is open it spreads over the top bar and drops its
+   suggestions below; the page header steps out of the way. */
+html:has(#searchbox_form.expanded) zr-notion-page {
+    visibility: hidden;
+}

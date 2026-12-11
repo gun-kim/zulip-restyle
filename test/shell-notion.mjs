@@ -174,9 +174,12 @@ await check("the page header lines up with the middle column, the breadcrumb cle
   assert.ok(geo.crumbsRight <= geo.searchLeft, JSON.stringify(geo));
 });
 
-await check("the search row opens Zulip's search", async () => {
+await check("the search row opens Zulip's search, and the page header steps out of its way", async () => {
   await clickRow("검색");
   await page.waitForFunction(() => document.activeElement?.id === "search_query" || document.activeElement?.closest?.("#searchbox"));
+  await page.keyboard.type("훈련");
+  await page.waitForSelector("#searchbox_form.expanded");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("zr-notion-page")).visibility), "hidden");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 });

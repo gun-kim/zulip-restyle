@@ -17,6 +17,13 @@ WRAP=/srv/zulip-wrap
 need() { command -v "$1" >/dev/null || { echo "missing: $1" >&2; exit 1; }; }
 need docker; need pg_ctlcluster; need redis-server; need memcached; need rabbitmq-server
 
+# Start the Docker daemon if this machine doesn't run it as a service.
+if ! docker info >/dev/null 2>&1; then
+    (setsid dockerd </dev/null >/tmp/dockerd.log 2>&1 &)
+    for _ in $(seq 60); do docker info >/dev/null 2>&1 && break; sleep 2; done
+    docker info >/dev/null 2>&1 || { echo "docker daemon did not start (see /tmp/dockerd.log)" >&2; exit 1; }
+fi
+
 PGVER=$(ls /usr/lib/postgresql | sort -n | tail -1)
 TS=/usr/share/postgresql/$PGVER/tsearch_data
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull "$IMAGE"

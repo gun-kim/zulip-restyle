@@ -63,6 +63,18 @@ export function screens() {
       },
     },
     {
+      id: "mention-typeahead",
+      open: async (p) => {
+        await channel(p, "작전과", "주간 훈련 계획");
+        await p.keyboard.press("r");
+        await p.waitForSelector("#compose-textarea", { state: "visible" });
+        await p.fill("#compose-textarea", "");
+        await p.type("#compose-textarea", "@상");
+        await p.waitForSelector(".typeahead.dropdown-menu li", { state: "visible" });
+        await p.waitForTimeout(400);
+      },
+    },
+    {
       id: "message-menu",
       open: async (p) => {
         await channel(p, "작전과", "주간 훈련 계획");
