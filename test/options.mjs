@@ -38,6 +38,9 @@ const measure = () =>
       background: cs("#main_div")?.backgroundColor,
       sidebar: cs("#left-sidebar-navigation-area")?.color,
       headerHeight: q("#message_view_header")?.getBoundingClientRect().height,
+      // Where Zulip starts the feed: --navbar-fixed-height, as it resolves.
+      feedOffset: parseFloat(getComputedStyle(q("#message_feed_container") || document.body).paddingTop) || 0,
+      pageTitle: q("zr-notion-page")?.shadowRoot?.querySelector(".page-title")?.textContent.trim() || null,
       viewsTitle: cs("#views-label-container .left-sidebar-title > span")?.textTransform,
       folderHue: cs("#stream-list-1-container")?.getPropertyValue("--zr-folder-hue").trim(),
       dmAvatar: cs('.dm-box[data-is-group="false"] .conversation-partners-icon')?.backgroundImage,
@@ -86,8 +89,13 @@ await waitForTheme(page, null);
 const stock = await measure();
 
 await check("layout notion: page title, sentence case, folder colors", async () => {
-  const m = await apply({ layout: "notion" });
-  assert.ok(m.headerHeight > stock.headerHeight + 10, `header ${m.headerHeight} vs ${stock.headerHeight}`);
+  await apply({ layout: "notion" });
+  // On wide screens the Notion shell draws the title above the feed, and
+  // Zulip moves the feed down to make room for it.
+  await page.waitForFunction(() => document.querySelector("zr-notion-page")?.shadowRoot?.querySelector(".page-title")?.textContent.trim() === "작전과");
+  const m = await measure();
+  assert.equal(m.pageTitle, "작전과");
+  assert.ok(m.feedOffset > stock.feedOffset + 50, `feed offset ${m.feedOffset} vs ${stock.feedOffset}`);
   assert.equal(m.viewsTitle, "lowercase");
   assert.match(m.folderHue, /^\d+$/);
 });
@@ -105,6 +113,8 @@ await check("layout discord: DM avatars, header divider, round avatars", async (
 await check("layout zulip leaves Zulip's shapes alone", async () => {
   const m = await apply({ layout: "zulip" });
   assert.equal(m.headerHeight, stock.headerHeight);
+  assert.equal(m.feedOffset, stock.feedOffset);
+  assert.equal(m.pageTitle, null);
   assert.equal(m.viewsTitle, stock.viewsTitle);
   assert.equal(m.dmAvatar, stock.dmAvatar);
   assert.equal(m.messageAvatar, stock.messageAvatar);
