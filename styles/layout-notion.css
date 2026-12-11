@@ -594,7 +594,7 @@ html[data-zr-layout="notion"] #inbox-main .inbox-folder .inbox-header-name-text 
     letter-spacing: 0;
 }
 
-html[data-zr-layout="notion"] #inbox-main .unread_count {
+html[data-zr-layout="notion"] :is(#inbox-main, #recent_view) .unread_count {
     border-color: transparent;
     background: transparent;
     color: color-mix(in oklab, var(--color-text-default) 72%, transparent);
@@ -604,4 +604,59 @@ html[data-zr-layout="notion"] #inbox-main .unread_count {
 html[data-zr-layout="notion"] #inbox-main #inbox-search:not(:focus) {
     border-color: transparent;
     background-color: var(--zr-wash);
+}
+
+/* ---------- Recent conversations: a Notion database table ----------
+   White page, hairline row rules, a quiet header row, filters as grey
+   tags. */
+
+html[data-zr-layout="notion"]:root {
+    --color-background-recent-view-table-thead-th: var(--color-background-stream-message-content);
+    --color-background-recent-view-table-thead-sort-header: var(--zr-wash);
+    --color-background-table-header: var(--color-background-stream-message-content);
+    --color-background-table-header-sortable-hover: var(--zr-wash);
+    --color-border-recent-view-table: transparent;
+    --color-background-recent-view-participant-overflow: var(--zr-wash);
+}
+
+html[data-zr-layout="notion"] :is(#recent_view_table, #recent_view_filter_buttons) {
+    background-color: var(--color-background-stream-message-content);
+}
+
+html[data-zr-layout="notion"] #recent_view_filter_buttons :is(.button-recent-filters, #recent-view-filter_widget) {
+    border-color: transparent;
+    border-radius: 4px;
+    background-color: var(--zr-wash);
+}
+
+html[data-zr-layout="notion"] #recent_view_filter_buttons .button-recent-filters:hover {
+    background-color: color-mix(in oklab, var(--color-text-default) 8%, transparent);
+}
+
+html[data-zr-layout="notion"] #recent_view_search:not(:focus) {
+    border-color: transparent;
+    background-color: var(--zr-wash);
+}
+
+html[data-zr-layout="notion"] #recent_view .table_fix_head {
+    border-radius: 0;
+}
+
+html[data-zr-layout="notion"] #recent_view .table_fix_head th {
+    border-bottom: 1px solid var(--zr-hairline);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html[data-zr-layout="notion"] #recent-view-content-table {
+    border-radius: 0;
+}
+
+html[data-zr-layout="notion"] #recent-view-content-table tr.recent-view-body-row {
+    border-radius: 0;
+}
+
+html[data-zr-layout="notion"] #recent-view-content-table tr.recent-view-body-row > td {
+    border-bottom: 1px solid var(--zr-hairline);
 }
