@@ -35,7 +35,9 @@ const geometry = (args.geometry || (layoutChanging ? "off" : "on")) === "on";
 const shots = (args.shots || "on") === "on";
 // The reading-width option moves every column on purpose; the alignment
 // rules still apply.
-const skeletonIgnore = args.width === "narrow" ? ["*"] : [];
+// The Discord layout gives the left column to its own shell, which moves
+// every column on purpose too.
+const skeletonIgnore = args.width === "narrow" || args.layout === "discord" ? ["*"] : [];
 const site = {
   enabled: true,
   layout: layoutPreset,

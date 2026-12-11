@@ -20,7 +20,7 @@ export const HOST = new URL(BASE).hostname;
 // front, since a permission prompt can't be clicked in an automated run.
 function testExtensionDir() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zr-ext-"));
-  for (const entry of ["manifest.json", "src", "styles", "popup", "themes", "fonts", "icons"]) {
+  for (const entry of ["manifest.json", "src", "styles", "popup", "themes", "fonts", "icons", "third_party"]) {
     fs.cpSync(path.join(ROOT, entry), path.join(dir, entry), { recursive: true });
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));

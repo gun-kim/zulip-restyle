@@ -15,6 +15,7 @@ run() {
 run node test/unit-sites.mjs
 run node test/smoke.mjs
 run node test/options.mjs
+run node test/shell.mjs
 
 if [ "$QUICK" = 1 ]; then
   run node test/visual.mjs --themes calm,midnight --screens core --widths 1400 --shots off
