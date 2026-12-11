@@ -236,25 +236,80 @@ html[data-zr-layout="notion"] #compose .message-send-controls #send_later {
     border-radius: 0 6px 6px 0;
 }
 
-/* Zulip styles these through #legacy-closed-compose-box with ids, so the
-   selectors follow the same path to take precedence. */
+/* Closed compose: one line on the page, "+ Message …", as Notion's
+   "Add a comment" line, with "new conversation" and "new direct message"
+   as small icon buttons at its end. Zulip styles these buttons through
+   #legacy-closed-compose-box with ids, so the selectors follow the same
+   path to take precedence. */
+html[data-zr-layout="notion"] #compose:not(.compose-box-open) #compose-content {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+html[data-zr-layout="notion"] #legacy-closed-compose-box {
+    align-items: center;
+    gap: 2px;
+}
+
+html[data-zr-layout="notion"] #legacy-closed-compose-box .reply_button_container {
+    border-color: transparent;
+    background: transparent;
+}
+
 html[data-zr-layout="notion"] #legacy-closed-compose-box .reply_button_container #left_bar_compose_reply_button_big {
-    border: 1px solid color-mix(in oklab, var(--color-text-default) 16%, transparent);
+    position: relative;
+    padding-left: 2.1em;
+    border: 0;
     border-radius: 6px;
-    background-color: var(--color-background-stream-message-content);
-    color: color-mix(in oklab, var(--color-text-default) 70%, transparent);
+    background-color: transparent;
+    color: color-mix(in oklab, var(--color-text-default) 72%, transparent);
+}
+
+html[data-zr-layout="notion"] #legacy-closed-compose-box .reply_button_container #left_bar_compose_reply_button_big::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.5em;
+    width: 1.1em;
+    height: 1.1em;
+    translate: 0 -50%;
+    background-color: currentcolor;
+    -webkit-mask: var(--zr-ui-plus) center / contain no-repeat;
+    mask: var(--zr-ui-plus) center / contain no-repeat;
 }
 
 html[data-zr-layout="notion"] #legacy-closed-compose-box .reply_button_container #left_bar_compose_reply_button_big:hover {
-    border-color: color-mix(in oklab, var(--color-text-default) 30%, transparent);
+    background-color: color-mix(in oklab, var(--color-text-default) 5%, transparent);
     color: var(--color-text-default);
 }
 
+/* Their text stays for screen readers; only its size goes to zero. */
 html[data-zr-layout="notion"] #legacy-closed-compose-box :is(#new_conversation_button, #new_direct_message_button) {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    min-width: 0;
+    height: 30px;
+    padding: 0;
     border: 0;
     border-radius: 6px;
     background: transparent;
-    color: color-mix(in oklab, var(--color-text-default) 70%, transparent);
+    color: color-mix(in oklab, var(--color-text-default) 72%, transparent);
+    font-size: 0;
+}
+
+html[data-zr-layout="notion"] #legacy-closed-compose-box :is(#new_conversation_button, #new_direct_message_button)::before {
+    content: "";
+    width: 19px;
+    height: 19px;
+    background-color: currentcolor;
+    -webkit-mask: var(--zr-ui-note-pencil) center / contain no-repeat;
+    mask: var(--zr-ui-note-pencil) center / contain no-repeat;
+}
+
+html[data-zr-layout="notion"] #legacy-closed-compose-box #new_direct_message_button::before {
+    -webkit-mask-image: var(--zr-ui-chat-new);
+    mask-image: var(--zr-ui-chat-new);
 }
 
 html[data-zr-layout="notion"] #legacy-closed-compose-box :is(#new_conversation_button, #new_direct_message_button):hover {
