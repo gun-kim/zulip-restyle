@@ -191,6 +191,15 @@ await check("the settings row opens Zulip's settings", async () => {
   await page.waitForTimeout(300);
 });
 
+await check("the user list starts hidden through Zulip's class, and Zulip's button opens it", async () => {
+  assert.ok(await page.evaluate(() => document.body.classList.contains("hide-right-sidebar")), "not hidden at start");
+  await page.click("#userlist-toggle-button");
+  await page.waitForFunction(() => !document.body.classList.contains("hide-right-sidebar"));
+  assert.ok((await page.locator("#right-sidebar").boundingBox()).width > 100, "list not shown after the button");
+  await page.click("#userlist-toggle-button");
+  await page.waitForFunction(() => document.body.classList.contains("hide-right-sidebar"));
+});
+
 await check("Zulip's full-window screens (settings, channels, drafts, profile) are not covered", async () => {
   assert.deepEqual(await overlaysCovered(page), []);
 });
@@ -233,6 +242,17 @@ await check("switching to another layout removes the shell", async () => {
     getComputedStyle(document.getElementById("message_view_header")).visibility,
   ]);
   assert.deepEqual(vis, ["visible", "visible"]);
+});
+
+await check("leaving the layout gives the user list back, unless the user has chosen", async () => {
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) if (k.endsWith("__right-sidebar")) localStorage.removeItem(k);
+    document.body.classList.remove("hide-right-sidebar");
+  });
+  await setSite(env, { ...SITE, layout: "notion" });
+  await page.waitForFunction(() => document.body.classList.contains("hide-right-sidebar"));
+  await setSite(env, { ...SITE, layout: "zulip" });
+  await page.waitForFunction(() => !document.body.classList.contains("hide-right-sidebar"));
 });
 
 await check("no page errors", async () => {

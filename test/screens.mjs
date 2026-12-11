@@ -35,6 +35,7 @@ async function onLastMessage(page, key, ready) {
 
 export function screens() {
   let ids;
+  let rightWasHidden = false;
   const channel = async (page, name, topic) => {
     ids ||= await streamIds(page);
     const hash = `#narrow/channel/${ids[name]}-${enc(name)}` + (topic ? `/topic/${enc(topic)}` : "");
@@ -123,17 +124,19 @@ export function screens() {
       // Both sidebars collapsed by the user (wide screens only).
       id: "sidebars-hidden",
       widths: (w) => w >= 1200,
+      // A layout may start with the user list hidden already (Notion).
       open: async (p) => {
         await channel(p, "작전과");
+        rightWasHidden = await p.evaluate(() => document.body.classList.contains("hide-right-sidebar"));
         await p.click(".left-sidebar-toggle-button");
-        await p.click("#userlist-toggle-button");
+        if (!rightWasHidden) await p.click("#userlist-toggle-button");
         await p.waitForFunction(() => document.body.matches(".hide-left-sidebar.hide-right-sidebar"));
         await p.waitForTimeout(500);
       },
       close: async (p) => {
         await p.click(".left-sidebar-toggle-button");
-        await p.click("#userlist-toggle-button");
-        await p.waitForFunction(() => !document.body.matches(".hide-left-sidebar, .hide-right-sidebar"));
+        if (!rightWasHidden) await p.click("#userlist-toggle-button");
+        await p.waitForFunction((hidden) => !document.body.matches(".hide-left-sidebar") && document.body.matches(".hide-right-sidebar") === hidden, rightWasHidden);
       },
     },
     {

@@ -192,7 +192,8 @@ export function capture() {
     }
   }
 
-  return { geom, text, vclip, hclip, skeleton, edges, shellText, scrollWidth: document.documentElement.scrollWidth, vw };
+  const rightHidden = document.body.classList.contains("hide-right-sidebar");
+  return { geom, text, vclip, hclip, skeleton, edges, shellText, rightHidden, scrollWidth: document.documentElement.scrollWidth, vw };
 }
 
 // Paths for a few ids, for readable reports.
@@ -274,6 +275,11 @@ export function compare(stock, themed, { geometry = true, skeletonIgnore = [] } 
     return broken;
   };
   const stockRules = new Set(rules(stock.edges));
+  // A layout may start with Zulip's user list hidden (Notion). With the
+  // list hidden Zulip widens the middle column but not the navbar's middle
+  // part (stock Zulip does the same: see the sidebars-hidden screen), so
+  // that rule says nothing about the layout then.
+  if (themed.rightHidden && !stock.rightHidden) stockRules.add("navbar column != middle column");
   const misaligned = rules(themed.edges).filter((r) => !stockRules.has(r));
   if (misaligned.length) {
     issues.push({ kind: "alignment", count: misaligned.length, examples: misaligned.map((rule) => ({ rule, edges: themed.edges })) });
