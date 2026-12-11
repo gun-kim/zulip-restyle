@@ -1,7 +1,7 @@
 // Notion layout shell: does the page tree and page header actually work?
 //   node test/shell-notion.mjs
 import assert from "node:assert/strict";
-import { launch, login, setSite, waitForTheme, BASE } from "./lib.mjs";
+import { launch, login, setSite, waitForTheme, overlaysCovered, BASE } from "./lib.mjs";
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // local test server
 const SITE = { enabled: true, theme: "paper", layout: "notion", icons: "thin", font: "hangul", avatars: "square", width: "full" };
@@ -189,6 +189,10 @@ await check("the settings row opens Zulip's settings", async () => {
   await page.waitForSelector("#settings_page", { state: "visible" });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
+});
+
+await check("Zulip's full-window screens (settings, channels, drafts, profile) are not covered", async () => {
+  assert.deepEqual(await overlaysCovered(page), []);
 });
 
 await check("collapsing the left sidebar: sidebar steps aside, the page header follows the column", async () => {
