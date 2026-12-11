@@ -5,7 +5,7 @@ importScripts("sites.js");
 
 const SCRIPT_ID = "zr-main";
 const CONTENT = {
-  js: ["src/sites.js", "src/dynamic.js", "src/shell-discord.js", "src/content.js"],
+  js: ["src/sites.js", "src/dynamic.js", "src/shell-common.js", "src/shell-discord.js", "src/shell-notion.js", "src/content.js"],
   css: [
     "styles/themes.css",
     "styles/polish.css",
