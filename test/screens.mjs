@@ -63,6 +63,20 @@ export function screens() {
       },
     },
     {
+      id: "mention-typeahead",
+      open: async (p) => {
+        await channel(p, "작전과", "주간 훈련 계획");
+        await p.keyboard.press("r");
+        await p.waitForSelector("#compose-textarea", { state: "visible" });
+        await p.fill("#compose-textarea", "");
+        await p.type("#compose-textarea", "@상");
+        // Search keeps its own (hidden) suggestion list in the page; wait
+        // for a visible item, i.e. the compose box's.
+        await p.locator(".typeahead.dropdown-menu li:visible").first().waitFor();
+        await p.waitForTimeout(400);
+      },
+    },
+    {
       id: "message-menu",
       open: async (p) => {
         await channel(p, "작전과", "주간 훈련 계획");
