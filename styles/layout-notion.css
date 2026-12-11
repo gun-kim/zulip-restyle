@@ -732,3 +732,42 @@ html[data-zr-layout="notion"] :is(.recipient_row_date, .date_row_text) {
     letter-spacing: 0;
     text-transform: none;
 }
+
+/* ---------- Emoji picker ----------
+   As Notion's: a plain search field, category icons in grey with the
+   chosen one dark and underlined, small grey section titles, a grey
+   square under the emoji in focus. */
+
+html[data-zr-layout="notion"]:root {
+    --color-background-emoji-picker-emoji-focus: color-mix(in oklab, var(--color-text-default) 7%, transparent);
+    --color-background-emoji-picker-popover-tab-item-active: transparent;
+    --color-box-shadow-emoji-picker-emoji-focus: transparent;
+}
+
+html[data-zr-layout="notion"] .emoji-popover-category-tabs {
+    border-bottom: 1px solid var(--zr-hairline);
+    background-color: var(--zr-float);
+}
+
+html[data-zr-layout="notion"] .emoji-popover-tab-item {
+    color: color-mix(in oklab, var(--color-text-default) 45%, transparent);
+}
+
+html[data-zr-layout="notion"] .emoji-popover-tab-item:hover {
+    color: var(--color-text-default);
+}
+
+html[data-zr-layout="notion"] .emoji-popover-tab-item.active {
+    color: var(--color-text-default);
+    box-shadow: inset 0 -2px 0 var(--color-text-default);
+}
+
+html[data-zr-layout="notion"] .emoji-popover-subheading {
+    color: color-mix(in oklab, var(--color-text-default) 72%, transparent);
+    font-size: 0.82em;
+    font-weight: 500;
+}
+
+html[data-zr-layout="notion"] .emoji-popover-emoji {
+    border-radius: 4px;
+}
