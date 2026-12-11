@@ -36,6 +36,7 @@ const measure = () =>
     const cs = (s, pseudo) => (q(s) ? getComputedStyle(q(s), pseudo) : null);
     return {
       background: cs("#main_div")?.backgroundColor,
+      mention: cs(".rendered_markdown .user-mention")?.backgroundColor,
       sidebar: cs("#left-sidebar-navigation-area")?.color,
       headerHeight: q("#message_view_header")?.getBoundingClientRect().height,
       // Where Zulip starts the feed: --navbar-fixed-height, as it resolves.
@@ -73,13 +74,16 @@ for (const mode of ["light", "dark", "zulip-dark"]) {
   await waitForTheme(page, null);
   await setColorScheme(page, mode);
   const stock = await measure();
+  // A theme may keep Zulip's background (mono is plain gray), but it must
+  // change something, and no two themes may look the same.
   await check(`[${mode}] every color theme changes the colors, and each differently`, async () => {
     const seen = new Map();
+    const print = (m) => `${m.background} / ${m.mention}`;
     for (const theme of THEMES) {
       const m = await apply({ theme });
-      assert.notEqual(m.background, stock.background, `${theme} background is stock`);
-      assert.ok(!seen.has(m.background), `${theme} has the same background as ${seen.get(m.background)}`);
-      seen.set(m.background, theme);
+      assert.notEqual(print(m), print(stock), `${theme} looks like stock`);
+      assert.ok(!seen.has(print(m)), `${theme} looks like ${seen.get(print(m))}`);
+      seen.set(print(m), theme);
     }
   });
 }
