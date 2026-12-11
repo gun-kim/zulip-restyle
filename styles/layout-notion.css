@@ -792,3 +792,24 @@ html[data-zr-layout="notion"] .popover-menu-link {
 html[data-zr-layout="notion"] .popover-menu-hotkey-hint {
     padding-inline: 2px;
 }
+
+/* ---------- Autocomplete (mentions, emoji, channels) ----------
+   Notion's @-menu: names in medium weight, the second line small and
+   grey beside them, a little room around the list. */
+
+html[data-zr-layout="notion"] .typeahead.dropdown-menu:not(#searchbox_form .typeahead) {
+    padding: 4px;
+}
+
+html[data-zr-layout="notion"] .typeahead-menu .typeahead-strong-section {
+    font-weight: 500;
+}
+
+html[data-zr-layout="notion"] .typeahead-menu .autocomplete_secondary {
+    margin-left: 0.4em;
+    font-size: 0.85em;
+}
+
+html[data-zr-layout="notion"] .typeahead-menu img.typeahead-image {
+    border-radius: 4px;
+}
