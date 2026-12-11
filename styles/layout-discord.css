@@ -29,6 +29,35 @@
     }
 }
 
+/* The member list takes the right column, where Zulip's user list stays
+   laid out but hidden. Zulip hides that column below 1200px or when the
+   user collapses it; the list follows. */
+@media (width >= 1200px) {
+    html[data-zr-layout="discord"]:has(zr-discord-members) body:not(.hide-right-sidebar) #right-sidebar {
+        visibility: hidden;
+    }
+}
+
+zr-discord-members {
+    position: fixed;
+    z-index: 100;
+    top: var(--navbar-fixed-height);
+    right: 0;
+    bottom: 0;
+    width: var(--right-sidebar-width);
+    font-family: "Source Sans 3 VF", sans-serif;
+}
+
+@media (width < 1200px) {
+    zr-discord-members {
+        display: none;
+    }
+}
+
+html:has(body.hide-right-sidebar) zr-discord-members {
+    display: none;
+}
+
 zr-discord-shell {
     position: fixed;
     z-index: 105;
@@ -227,4 +256,96 @@ html[data-zr-layout="discord"] #compose-content {
     border-color: transparent;
     border-radius: 8px;
     background-color: color-mix(in oklab, var(--color-text-default) 6%, var(--color-background-stream-message-content));
+}
+
+/* Closed compose: Discord's message bar. The reply button becomes the
+   rounded bar with a (+) at its start; Zulip's own text stays. Zulip
+   styles these buttons through #legacy-closed-compose-box with ids, so
+   the selectors below follow the same path to take precedence. */
+html[data-zr-layout="discord"] #legacy-closed-compose-box {
+    align-items: center;
+    gap: 4px;
+}
+
+html[data-zr-layout="discord"] #legacy-closed-compose-box .reply_button_container #left_bar_compose_reply_button_big {
+    position: relative;
+    padding-left: 2.6em;
+    border: 0;
+    border-radius: 8px;
+    background-color: color-mix(in oklab, var(--color-text-default) 7%, var(--color-background-stream-message-content));
+    color: color-mix(in oklab, var(--color-text-default) 75%, transparent);
+}
+
+html[data-zr-layout="discord"] #legacy-closed-compose-box .reply_button_container #left_bar_compose_reply_button_big::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.75em;
+    width: 1.3em;
+    height: 1.3em;
+    translate: 0 -50%;
+    background-color: currentcolor;
+    -webkit-mask: var(--zr-ui-plus-circle) center / contain no-repeat;
+    mask: var(--zr-ui-plus-circle) center / contain no-repeat;
+}
+
+html[data-zr-layout="discord"] #legacy-closed-compose-box .reply_button_container #left_bar_compose_reply_button_big:hover {
+    color: var(--color-text-default);
+}
+
+/* "Start new conversation" and "New direct message" as icon buttons at
+   the end of the bar. Their text stays for screen readers; only its size
+   goes to zero. */
+html[data-zr-layout="discord"] #legacy-closed-compose-box :is(#new_conversation_button, #new_direct_message_button) {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    min-width: 0;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: color-mix(in oklab, var(--color-text-default) 75%, transparent);
+    font-size: 0;
+}
+
+html[data-zr-layout="discord"] #legacy-closed-compose-box :is(#new_conversation_button, #new_direct_message_button)::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    background-color: currentcolor;
+    -webkit-mask: var(--zr-ui-plus-circle) center / contain no-repeat;
+    mask: var(--zr-ui-plus-circle) center / contain no-repeat;
+}
+
+html[data-zr-layout="discord"] #legacy-closed-compose-box #new_direct_message_button::before {
+    -webkit-mask-image: var(--zr-ui-chat-new);
+    mask-image: var(--zr-ui-chat-new);
+}
+
+html[data-zr-layout="discord"] #legacy-closed-compose-box :is(#new_conversation_button, #new_direct_message_button):hover {
+    background: color-mix(in oklab, var(--color-text-default) 8%, transparent);
+    color: var(--color-text-default);
+}
+
+/* ---------- Top bar tools ---------- */
+
+/* Search as Discord's small dark field; the navbar buttons as quiet
+   icons that light up on hover. */
+html[data-zr-layout="discord"] #searchbox-input-container {
+    border-color: transparent;
+    border-radius: 4px;
+    background-color: light-dark(
+        color-mix(in oklab, var(--color-background) 90%, black),
+        color-mix(in oklab, var(--color-background) 70%, black)
+    );
+}
+
+html[data-zr-layout="discord"] .header-main .column-right .header-button {
+    color: color-mix(in oklab, var(--color-text-default) 70%, transparent);
+}
+
+html[data-zr-layout="discord"] .header-main .column-right .header-button:hover {
+    color: var(--color-text-default);
 }

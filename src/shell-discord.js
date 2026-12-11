@@ -14,6 +14,11 @@
 //
 // Choosing a folder on the rail shows only that folder's channels in the
 // shell. Zulip's own collapse state is never touched.
+//
+// The member list on the right works the same way: Zulip's user list stays
+// hidden and live, and <zr-discord-members> draws its people grouped by
+// presence (online, idle, offline). Its search box types into Zulip's own
+// user filter, so filtering is Zulip's.
 
 const zrDiscordShell = {
   active: false,
@@ -64,31 +69,48 @@ const zrDiscordShell = {
     this.host?.remove();
     this.host = null;
     this.root = null;
+    this.membersHost?.remove();
+    this.membersHost = null;
+    this.membersRoot = null;
   },
 
-  mount() {
-    this.host = document.createElement("zr-discord-shell");
-    this.root = this.host.attachShadow({ mode: "open" });
+  // A shadow root with the shell's stylesheets.
+  shadow(host) {
+    const root = host.attachShadow({ mode: "open" });
     for (const file of ["styles/shell-icons.css", "styles/shell-discord.css"]) {
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = chrome.runtime.getURL(file);
-      this.root.append(link);
+      root.append(link);
     }
+    return root;
+  },
+
+  mount() {
+    this.host = document.createElement("zr-discord-shell");
+    this.root = this.shadow(this.host);
     this.rail = zrEl("nav", { class: "rail", "aria-label": "Folders" });
     this.panel = zrEl("div", { class: "panel" });
     this.root.append(this.rail, this.panel);
     this.root.addEventListener("click", (e) => this.onClick(e));
     document.documentElement.append(this.host);
 
+    const right = document.getElementById("right-sidebar");
+    if (right) {
+      this.membersHost = document.createElement("zr-discord-members");
+      this.membersRoot = this.shadow(this.membersHost);
+      this.memberSearch = zrEl("input", { class: "member-search", type: "search", placeholder: "멤버 검색", "aria-label": "멤버 검색" });
+      this.memberSearch.addEventListener("input", () => this.filterMembers(this.memberSearch.value));
+      this.memberList = zrEl("div", { class: "member-list" });
+      this.membersRoot.append(zrEl("div", { class: "members" }, zrEl("div", { class: "member-head" }, this.memberSearch), this.memberList));
+      this.membersRoot.addEventListener("click", (e) => this.onMemberClick(e));
+      document.documentElement.append(this.membersHost);
+    }
+
     this.observer = new MutationObserver(() => this.schedule());
-    this.observer.observe(document.getElementById("left-sidebar"), {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    const watch = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] };
+    this.observer.observe(document.getElementById("left-sidebar"), watch);
+    if (right) this.observer.observe(right, watch);
     this.onHash = () => this.schedule();
     window.addEventListener("hashchange", this.onHash);
     this.loadAccount();
@@ -225,6 +247,7 @@ const zrDiscordShell = {
     if (this.folder !== "home" && !data.folders.some((f) => f.id === this.folder)) this.folder = "home";
 
     this.rail.replaceChildren(...this.renderRail(data));
+    if (this.memberList) this.memberList.replaceChildren(...this.renderMembers(this.readMembers()));
     this.panel.replaceChildren(...(this.folder === "home" ? this.renderHome(data) : this.renderFolder(data)), this.renderUser(data));
   },
 
@@ -313,6 +336,85 @@ const zrDiscordShell = {
       zrEl("span", { class: "user-name" }, me?.name || ""),
       zrEl("button", { class: "user-button", "data-href": "#settings/profile", title: "설정", "aria-label": "설정" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-gear)" })),
     );
+  },
+
+  // ---------- Member list ----------
+
+  // People in Zulip's user list for the current view. In a channel or a
+  // conversation the "others" group (people outside it) is left out, as
+  // Discord lists only the channel's members; in views with no such
+  // context (all DMs, inbox) Zulip puts everyone there, so all are shown.
+  // Rows Zulip's own filter has hidden stay hidden.
+  readMembers() {
+    const people = [];
+    const rows = [...document.querySelectorAll("#buddy_list_wrapper .user_sidebar_entry[data-user-id]")];
+    const scoped = rows.filter((li) => !li.closest("#buddy-list-other-users-container"));
+    for (const li of scoped.length ? scoped : rows) {
+      if (getComputedStyle(li).display === "none") continue;
+      const id = li.dataset.userId;
+      if (people.some((p) => p.id === id)) continue;
+      const circle = li.querySelector(".user-circle");
+      people.push({
+        id,
+        name: li.querySelector(".user-name")?.textContent.trim() || li.dataset.name || "",
+        status: li.querySelector(".status-text")?.textContent.trim() || "",
+        presence: ["active", "idle", "offline"].find((p) => circle?.classList.contains(`user-circle-${p}`)) || "offline",
+      });
+    }
+    return people;
+  },
+
+  renderMembers(people) {
+    const groups = [
+      ["active", "온라인"],
+      ["idle", "자리 비움"],
+      ["offline", "오프라인"],
+    ];
+    const out = [];
+    for (const [presence, label] of groups) {
+      const list = people.filter((p) => p.presence === presence);
+      if (!list.length) continue;
+      out.push(zrEl("div", { class: "category" }, zrEl("span", {}, `${label} — ${list.length}`)));
+      for (const p of list) {
+        out.push(
+          zrEl(
+            "button",
+            { class: `member ${presence}` + (presence === "offline" ? " muted" : ""), "data-user-id": p.id, title: p.name },
+            zrEl(
+              "span",
+              { class: "avatar" },
+              /^\d+$/.test(p.id) ? zrEl("img", { src: `/avatar/${p.id}`, alt: "" }) : null,
+              zrEl("span", { class: `presence ${presence}` }),
+            ),
+            zrEl("span", { class: "member-text" }, zrEl("span", { class: "label" }, p.name), p.status ? zrEl("span", { class: "member-status" }, p.status) : null),
+          ),
+        );
+      }
+    }
+    if (!out.length) out.push(zrEl("p", { class: "empty" }, "표시할 멤버가 없습니다."));
+    return out;
+  },
+
+  // Zulip's own filter does the matching; its list re-renders and so do we.
+  filterMembers(text) {
+    const input = document.querySelector("#right-sidebar .user-list-filter");
+    if (!input) return;
+    input.value = text;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  },
+
+  // Clicking a member opens Zulip's user card, as clicking a member opens
+  // a profile in Discord. It is anchored on the hidden row in the same
+  // column, so it appears next to the list.
+  onMemberClick(e) {
+    const member = e.composedPath().find((n) => n instanceof Element && n.dataset?.userId);
+    if (!member) return;
+    e.preventDefault();
+    const id = CSS.escape(member.dataset.userId);
+    const row = document.querySelector(`#buddy_list_wrapper .user_sidebar_entry[data-user-id="${id}"]`);
+    // Zulip opens the card from the picture itself; a click elsewhere on
+    // the row opens a DM instead.
+    row?.querySelector(".user-profile-picture img, .user-profile-picture")?.click();
   },
 
   onClick(e) {
