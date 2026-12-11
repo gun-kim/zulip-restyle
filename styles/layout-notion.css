@@ -533,3 +533,75 @@ html[data-zr-layout="notion"] #searchbox_form.expanded #searchbox-input-containe
 html:has(#searchbox_form.expanded) zr-notion-page {
     visibility: hidden;
 }
+
+/* ---------- Inbox: a list on the white page ----------
+   No tinted backdrop or boxed groups: channel rows are bold lines under a
+   hairline, the channel's color only on its icon, counts as quiet
+   numbers. Zulip paints each channel header's color inline, hence
+   !important there. */
+
+html[data-zr-layout="notion"]:root {
+    --color-background-inbox: var(--color-background-stream-message-content);
+    --color-background-inbox-row: var(--color-background-stream-message-content);
+    --color-background-inbox-row-hover: color-mix(in oklab, var(--color-text-default) 4%, var(--color-background-stream-message-content));
+    --color-background-inbox-search: var(--zr-wash);
+    --color-background-inbox-search-hover: color-mix(in oklab, var(--color-text-default) 6%, transparent);
+    --color-background-inbox-search-focus: var(--color-background-stream-message-content);
+    --color-border-inbox-search: transparent;
+    --color-border-inbox-search-hover: transparent;
+    --color-border-inbox-folder-component: transparent;
+}
+
+html[data-zr-layout="notion"] #inbox-filters {
+    background-color: var(--color-background-stream-message-content);
+}
+
+html[data-zr-layout="notion"] #inbox-filters #inbox-filter_widget {
+    border-color: transparent;
+    background-color: var(--zr-wash);
+}
+
+html[data-zr-layout="notion"] #inbox-main .inbox-folder-components {
+    border-radius: 0;
+}
+
+html[data-zr-layout="notion"] #inbox-main .inbox-folder-channel .inbox-header {
+    border-bottom: 1px solid var(--zr-hairline);
+    background: var(--color-background-stream-message-content) !important;
+}
+
+html[data-zr-layout="notion"] #inbox-main .inbox-folder-channel .inbox-header:hover {
+    background: var(--color-background-inbox-row-hover) !important;
+}
+
+html[data-zr-layout="notion"] #inbox-main .inbox-header-name-text {
+    font-weight: 600;
+}
+
+/* Zulip's own group titles in sentence case; folder names are the user's
+   text and stay as written. */
+html[data-zr-layout="notion"] #inbox-main .inbox-folder:not([id^="inbox-channel-folder-header"]) .inbox-header-name-text {
+    display: inline-block;
+    text-transform: lowercase;
+}
+
+html[data-zr-layout="notion"] #inbox-main .inbox-folder:not([id^="inbox-channel-folder-header"]) .inbox-header-name-text::first-letter {
+    text-transform: uppercase;
+}
+
+html[data-zr-layout="notion"] #inbox-main .inbox-folder .inbox-header-name-text {
+    font-size: 0.9em;
+    letter-spacing: 0;
+}
+
+html[data-zr-layout="notion"] #inbox-main .unread_count {
+    border-color: transparent;
+    background: transparent;
+    color: color-mix(in oklab, var(--color-text-default) 72%, transparent);
+    font-weight: 600;
+}
+
+html[data-zr-layout="notion"] #inbox-main #inbox-search:not(:focus) {
+    border-color: transparent;
+    background-color: var(--zr-wash);
+}
