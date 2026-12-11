@@ -709,3 +709,26 @@ html[data-zr-layout="notion"] #recent-view-content-table tr.recent-view-body-row
 html[data-zr-layout="notion"] #recent-view-content-table tr.recent-view-body-row > td {
     border-bottom: 1px solid var(--zr-hairline);
 }
+
+/* ---------- Marks inside the feed ----------
+   Messages that mention you read like a Notion callout: the page stays
+   white and a soft yellow bar runs down the left edge. Direct messages
+   lose their tinted paper. Dates are small grey words, not capitals. */
+
+html[data-zr-layout="notion"]:root {
+    --zr-callout: light-dark(oklch(0.86 0.12 90), oklch(0.7 0.11 90));
+    --color-background-direct-mention: var(--color-background-stream-message-content);
+    --color-background-group-mention: var(--color-background-stream-message-content);
+    --color-background-private-message-content: var(--color-background-stream-message-content);
+    --color-message-star-action: light-dark(oklch(0.78 0.14 80), oklch(0.8 0.13 80));
+}
+
+html[data-zr-layout="notion"] .message_row:is(.direct_mention, .group_mention) .messagebox {
+    box-shadow: inset 3px 0 0 var(--zr-callout);
+}
+
+html[data-zr-layout="notion"] :is(.recipient_row_date, .date_row_text) {
+    font-size: 0.85em;
+    letter-spacing: 0;
+    text-transform: none;
+}
