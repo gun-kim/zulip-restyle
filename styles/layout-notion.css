@@ -163,8 +163,77 @@ html[data-zr-layout="notion"] .selected_message .messagebox {
 
 /* ---------- Compose: a comment box ---------- */
 
+html[data-zr-layout="notion"]:root {
+    --zr-hairline: color-mix(in oklab, var(--color-text-default) 12%, transparent);
+    --zr-wash: color-mix(in oklab, var(--color-text-default) 4%, transparent);
+
+    /* Open compose: one white box on the page, no tinted bands. */
+    --color-compose-box-background: var(--color-background-stream-message-content);
+    --color-compose-message-content-background: var(--color-background-stream-message-content);
+    --color-message-formatting-controls-container: transparent;
+    --color-border-compose-content: var(--zr-hairline);
+    --color-compose-formatting-button-divider: var(--zr-hairline);
+    --color-compose-control-button-background-hover: color-mix(in oklab, var(--color-text-default) 7%, transparent);
+
+    /* The recipient line reads like a page's property row: grey chips,
+       outlined only while focused or hovered. */
+    --color-compose-recipient-box-background-color: var(--zr-wash);
+    --color-compose-recipient-box-border-color: transparent;
+    --color-compose-recipient-box-hover: var(--zr-hairline);
+    --color-background-dropdown-widget-button: var(--zr-wash);
+    --color-border-dropdown-widget-button: transparent;
+    --color-background-pill-container: var(--zr-wash);
+    --color-background-pill-container-without-placeholder: var(--zr-wash);
+    --color-border-pill-container: transparent;
+
+    --color-composebox-button-background: transparent;
+    --color-composebox-button-background-hover: color-mix(in oklab, var(--color-text-default) 7%, transparent);
+    --color-compose-send-control-button: color-mix(in oklab, var(--color-text-default) 72%, transparent);
+    --color-compose-send-control-button-interactive: var(--color-text-default);
+    --color-compose-send-control-button-background-interactive: color-mix(in oklab, var(--color-text-default) 7%, transparent);
+    --color-compose-embedded-button-text-color: color-mix(in oklab, var(--color-text-default) 60%, transparent);
+    --color-compose-embedded-button-text-color-hover: var(--color-text-default);
+    --color-compose-embedded-button-background-hover: color-mix(in oklab, var(--color-text-default) 7%, transparent);
+    --color-compose-embedded-button-background-interactive: color-mix(in oklab, var(--color-text-default) 10%, transparent);
+}
+
 html[data-zr-layout="notion"] #compose-content {
     border-radius: 8px;
+    box-shadow:
+        0 1px 2px color-mix(in oklab, black 6%, transparent),
+        0 4px 12px color-mix(in oklab, black 6%, transparent);
+}
+
+/* The text and the toolbar share the box; a hairline parts them. */
+html[data-zr-layout="notion"] #compose #message-content-container {
+    border-color: transparent;
+}
+
+html[data-zr-layout="notion"] #compose #message-formatting-controls-container {
+    border-top: 1px solid var(--zr-hairline);
+}
+
+/* Toolbar icons stay quiet until pointed at. */
+html[data-zr-layout="notion"] #compose .compose_control_button {
+    color: color-mix(in oklab, var(--color-text-default) 50%, transparent);
+    border-radius: 4px;
+}
+
+html[data-zr-layout="notion"] #compose .compose_control_button:hover {
+    color: var(--color-text-default);
+}
+
+html[data-zr-layout="notion"] #compose :is(.dropdown-widget-button, .pill-container) {
+    border-radius: 4px;
+}
+
+/* Send and its "send later" menu read as one rounded control. */
+html[data-zr-layout="notion"] #compose #compose-send-button {
+    border-radius: 6px 0 0 6px;
+}
+
+html[data-zr-layout="notion"] #compose .message-send-controls #send_later {
+    border-radius: 0 6px 6px 0;
 }
 
 /* Zulip styles these through #legacy-closed-compose-box with ids, so the
