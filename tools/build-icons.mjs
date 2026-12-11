@@ -61,6 +61,13 @@ for (const [option, weight] of Object.entries(WEIGHTS)) {
   out.push("");
 }
 
+// A few icons the layouts draw on Zulip's own buttons (pseudo-elements),
+// as custom properties on the root, whatever the icon option.
+const UI = { "plus-circle": "plus-circle", "chat-new": "chat-circle-text" };
+out.push("html[data-zr-layout] {");
+for (const [key, name] of Object.entries(UI)) out.push(`    --zr-ui-${key}: ${svg(name, "regular")};`);
+out.push("}", "");
+
 fs.writeFileSync(path.join(ROOT, "styles", "icons.css"), out.join("\n"));
 
 // The layout shells draw their own UI in a shadow root, where the page's

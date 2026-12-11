@@ -18,6 +18,7 @@ export function capture() {
   ];
   const EDGES = {
     shell: "zr-discord-shell",
+    members: "zr-discord-members",
     navMiddle: ".header-main .column-middle",
     left: "#left-sidebar",
     middle: ".app-main .column-middle",
@@ -158,8 +159,8 @@ export function capture() {
   // Text drawn by a layout shell (shadow DOM outside <body>). There is no
   // stock counterpart to compare with, so it is held to absolute minimums.
   const shellText = [];
-  const host = document.querySelector("zr-discord-shell");
-  if (host?.shadowRoot && getComputedStyle(host).display !== "none") {
+  for (const host of document.querySelectorAll("zr-discord-shell, zr-discord-members")) {
+    if (!host.shadowRoot || getComputedStyle(host).display === "none") continue;
     const up = (e) => e.parentElement || e.getRootNode().host || null;
     const bgOf = (el) => {
       const layers = [];
@@ -185,7 +186,7 @@ export function capture() {
       const bg = bgOf(el);
       const shown = over(fg, bg);
       const [l1, l2] = [lum(shown), lum(bg)].sort((a, b) => b - a);
-      const weak = Boolean(el.closest(".category, .row:not(.active, .bold), .muted"));
+      const weak = Boolean(el.closest(".category, .row:not(.active, .bold), .muted, .member-status"));
       shellText.push([Math.round(((l1 + 0.05) / (l2 + 0.05)) * 100) / 100, el.textContent.trim().slice(0, 30), weak]);
     }
   }
@@ -267,6 +268,7 @@ export function compare(stock, themed, { geometry = true, skeletonIgnore = [] } 
     if (e.left && e.middle && e.left[1] > e.middle[0] + 1) broken.push("left sidebar overlaps middle");
     if (e.right && e.middle && e.middle[1] > e.right[0] + 1) broken.push("middle overlaps right sidebar");
     if (e.shell && e.middle && Math.abs(e.shell[1] - e.middle[0]) > 2) broken.push("shell edge != middle column start");
+    if (e.members && e.middle && e.middle[1] > e.members[0] + 2) broken.push("middle overlaps member list");
     return broken;
   };
   const stockRules = new Set(rules(stock.edges));

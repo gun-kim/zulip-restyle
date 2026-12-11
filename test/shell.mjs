@@ -192,10 +192,96 @@ await check("narrow window: shell hidden, Zulip's sidebar back", async () => {
   await page.waitForTimeout(500);
 });
 
+// ---------- Member list ----------
+const members = () =>
+  page.evaluate(() => {
+    const root = document.querySelector("zr-discord-members")?.shadowRoot;
+    if (!root) return null;
+    return {
+      groups: [...root.querySelectorAll(".category")].map((c) => c.textContent.trim()),
+      names: [...root.querySelectorAll(".member .label")].map((n) => n.textContent.trim()),
+    };
+  });
+
+await check("member list: drawn in the right column, Zulip's list hidden, grouped by presence", async () => {
+  await page.locator("zr-discord-members").waitFor({ state: "visible" });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("right-sidebar")).visibility), "hidden");
+  await page.waitForFunction(() => document.querySelector("zr-discord-members").shadowRoot.querySelectorAll(".member").length > 0);
+  const m = await members();
+  assert.ok(m.groups.length >= 1);
+  for (const g of m.groups) assert.match(g, /^(온라인|자리 비움|오프라인) — \d+$/);
+  const total = m.groups.reduce((n, g) => n + Number(g.split("— ")[1]), 0);
+  assert.equal(total, m.names.length);
+});
+
+await check("member list: lists the people Zulip lists for this view", async () => {
+  const zulip = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll("#buddy_list_wrapper .user_sidebar_entry[data-user-id]")];
+    const scoped = rows.filter((li) => !li.closest("#buddy-list-other-users-container"));
+    return (scoped.length ? scoped : rows).map((li) => li.querySelector(".user-name").textContent.trim()).sort();
+  });
+  assert.deepEqual((await members()).names.sort(), zulip);
+});
+
+await check("member search filters through Zulip's own user filter", async () => {
+  await page.evaluate(() => {
+    const input = document.querySelector("zr-discord-members").shadowRoot.querySelector(".member-search");
+    input.value = "김";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.waitForFunction(() => {
+    const names = [...document.querySelector("zr-discord-members").shadowRoot.querySelectorAll(".member .label")].map((n) => n.textContent);
+    return names.length > 0 && names.every((n) => n.includes("김"));
+  });
+  await page.evaluate(() => {
+    const input = document.querySelector("zr-discord-members").shadowRoot.querySelector(".member-search");
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.waitForFunction(() => document.querySelector("zr-discord-members").shadowRoot.querySelectorAll(".member").length > 1);
+});
+
+await check("clicking a member opens Zulip's user card", async () => {
+  await page.evaluate(() => document.querySelector("zr-discord-members").shadowRoot.querySelector(".member").click());
+  const card = page.locator(".user-sidebar-popover-root");
+  await card.waitFor({ state: "visible", timeout: 5000 });
+  // It opens next to the list, inside the window.
+  const box = await card.locator(".tippy-box, .popover-menu").first().boundingBox();
+  assert.ok(box && box.x >= 0 && box.x + box.width <= 1400, `card at ${JSON.stringify(box)}`);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+});
+
+await check("under 1200px the member list steps aside like Zulip's", async () => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("zr-discord-members")).display), "none");
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.waitForTimeout(400);
+});
+
+// ---------- Compose bar ----------
+await check("compose bar: the new conversation and new DM icon buttons open compose", async () => {
+  // Zulip hides "New direct message" inside a DM view; use the inbox.
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => (location.hash = "#inbox"));
+  await page.waitForSelector("#new_direct_message_button", { state: "visible" });
+  await page.click("#new_conversation_button");
+  await page.waitForSelector("#compose-textarea", { state: "visible" });
+  // Escape only closes the channel picker here; use compose's close button.
+  await page.click("#compose_close");
+  await page.waitForSelector("#new_direct_message_button", { state: "visible" });
+  await page.click("#new_direct_message_button");
+  await page.waitForSelector("#private_message_recipient, .private_message_recipient, #compose-direct-recipient", { state: "visible", timeout: 5000 });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+});
+
 await check("switching to another layout removes the shell and shows Zulip's sidebar", async () => {
   await setSite(env, { ...SITE, layout: "zulip" });
-  await page.waitForFunction(() => !document.querySelector("zr-discord-shell"));
+  await page.waitForFunction(() => !document.querySelector("zr-discord-shell") && !document.querySelector("zr-discord-members"));
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("left-sidebar")).visibility), "visible");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("right-sidebar")).visibility), "visible");
   assert.equal(await zulipTitle() !== "", true);
 });
 
