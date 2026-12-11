@@ -23,6 +23,7 @@
 
   function apply(site) {
     zrDynamic.update(site && site.enabled ? site : null); // src/dynamic.js
+    zrDiscordShell.update(site && site.enabled ? site : null); // src/shell-discord.js
     const wanted = attrsFor(site);
     for (const name of root.getAttributeNames()) {
       if (name.startsWith("data-zr-") && !(name in wanted)) root.removeAttribute(name);

@@ -17,6 +17,7 @@ export function capture() {
     "#settings_page",
   ];
   const EDGES = {
+    shell: "zr-discord-shell",
     navMiddle: ".header-main .column-middle",
     left: "#left-sidebar",
     middle: ".app-main .column-middle",
@@ -154,7 +155,42 @@ export function capture() {
     if (b && b.width > 0 && b.right > 0 && b.left < vw) edges[key] = [b.left, b.right];
   }
 
-  return { geom, text, vclip, hclip, skeleton, edges, scrollWidth: document.documentElement.scrollWidth, vw };
+  // Text drawn by a layout shell (shadow DOM outside <body>). There is no
+  // stock counterpart to compare with, so it is held to absolute minimums.
+  const shellText = [];
+  const host = document.querySelector("zr-discord-shell");
+  if (host?.shadowRoot && getComputedStyle(host).display !== "none") {
+    const up = (e) => e.parentElement || e.getRootNode().host || null;
+    const bgOf = (el) => {
+      const layers = [];
+      for (let e = el; e; e = up(e)) {
+        const c = rgba(getComputedStyle(e).backgroundColor);
+        if (c[3] > 0) layers.push(c);
+        if (c[3] >= 0.999) break;
+      }
+      let result = [255, 255, 255, 1];
+      for (let i = layers.length - 1; i >= 0; i--) result = over(layers[i], result);
+      return result;
+    };
+    for (const el of host.shadowRoot.querySelectorAll("*")) {
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!own) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.bottom <= 0 || r.top >= vh) continue;
+      const cs = getComputedStyle(el);
+      const fg = rgba(cs.color);
+      let o = 1;
+      for (let e = el; e; e = up(e)) o *= parseFloat(getComputedStyle(e).opacity);
+      fg[3] *= o;
+      const bg = bgOf(el);
+      const shown = over(fg, bg);
+      const [l1, l2] = [lum(shown), lum(bg)].sort((a, b) => b - a);
+      const weak = Boolean(el.closest(".category, .row:not(.active, .bold), .muted"));
+      shellText.push([Math.round(((l1 + 0.05) / (l2 + 0.05)) * 100) / 100, el.textContent.trim().slice(0, 30), weak]);
+    }
+  }
+
+  return { geom, text, vclip, hclip, skeleton, edges, shellText, scrollWidth: document.documentElement.scrollWidth, vw };
 }
 
 // Paths for a few ids, for readable reports.
@@ -230,12 +266,20 @@ export function compare(stock, themed, { geometry = true, skeletonIgnore = [] } 
     if (e.compose && e.middle && !same("compose")) broken.push("compose box != middle column");
     if (e.left && e.middle && e.left[1] > e.middle[0] + 1) broken.push("left sidebar overlaps middle");
     if (e.right && e.middle && e.middle[1] > e.right[0] + 1) broken.push("middle overlaps right sidebar");
+    if (e.shell && e.middle && Math.abs(e.shell[1] - e.middle[0]) > 2) broken.push("shell edge != middle column start");
     return broken;
   };
   const stockRules = new Set(rules(stock.edges));
   const misaligned = rules(themed.edges).filter((r) => !stockRules.has(r));
   if (misaligned.length) {
     issues.push({ kind: "alignment", count: misaligned.length, examples: misaligned.map((rule) => ({ rule, edges: themed.edges })) });
+  }
+
+  // Shell text: AA (4.5) for names and headings, 3.0 for muted labels
+  // (categories, read channels), the large-text minimum.
+  const weakShell = (themed.shellText || []).filter(([ratio, , weak]) => ratio < (weak ? 3 : 4.5));
+  if (weakShell.length) {
+    issues.push({ kind: "shell-contrast", count: weakShell.length, examples: weakShell.slice(0, 5).map(([ratio, sample, weak]) => ({ ratio, sample, weak })) });
   }
 
   const wasClipped = new Set(stock.vclip);
