@@ -13,9 +13,11 @@
 //   anything else (red, amber, green, cyan, DM beige ...) -> unchanged,
 //            so danger, warning, success and mention colors keep meaning
 //
-// Lightness is never changed. Text/background contrast therefore stays
-// where Zulip put it, in light and dark mode, on every screen, including
-// popovers, modals and settings that a hand-written theme tends to miss.
+// Lightness is not changed, except by a theme's optional "darkCurve"
+// (dark mode, dark colors only; see curveL). Text/background contrast
+// therefore stays where Zulip put it, in light and dark mode, on every
+// screen, including popovers, modals and settings that a hand-written
+// theme tends to miss; the visual check holds the curved themes to it.
 // themes.json can still pin individual variables with "overrides".
 import fs from "node:fs";
 import path from "node:path";
@@ -74,10 +76,25 @@ function resolveMode(value, mode) {
 
 const inBrand = (h) => h >= BRAND.from && h <= BRAND.to;
 
+// Optional dark-mode lightness curve ("darkCurve" in themes.json).
+// Below 1 it lifts a dark theme (a dimmed dark): the whole range moves up
+// together (L^g), so text and links rise with the backgrounds and keep
+// their contrast against them. Above 1 it sinks only the dark half
+// (backgrounds, borders) toward black; sinking muted text with it would
+// cost contrast, so colors above the middle stay.
+function curveL(L, theme, mode) {
+  const g = mode === "dark" ? theme.darkCurve : undefined;
+  if (!g || g === 1) return L;
+  if (g < 1) return Math.pow(L, g);
+  if (L >= 0.5) return L;
+  return 0.5 * Math.pow(L / 0.5, g);
+}
+
 function transformColor(literal, theme, mode) {
   const rgb = parseColor(literal);
   if (!rgb || rgb[3] === 0) return literal;
-  const [L, C, H, a] = rgbToOklch(rgb);
+  const [L0, C, H, a] = rgbToOklch(rgb);
+  const L = curveL(L0, theme, mode);
   let out;
   if (C < NEUTRAL_C) {
     let fade = Math.min(1, 1.2 * Math.sqrt(4 * L * (1 - L)));
@@ -88,6 +105,10 @@ function transformColor(literal, theme, mode) {
   } else if (inBrand(H)) {
     const hue = theme.accent.hue + (H - BRAND.center) * 0.5;
     out = [L, C * theme.accent.chroma, (hue + 360) % 360, a];
+  } else if (L !== L0) {
+    // Semantic colors keep hue and chroma but follow the curve, so tinted
+    // surfaces (mentions, DMs, banners) sit right on the moved backgrounds.
+    out = [L, C, H, a];
   } else {
     return literal;
   }
