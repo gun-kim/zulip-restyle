@@ -813,3 +813,43 @@ html[data-zr-layout="notion"] .typeahead-menu .autocomplete_secondary {
 html[data-zr-layout="notion"] .typeahead-menu img.typeahead-image {
     border-radius: 4px;
 }
+
+/* ---------- Blocks inside messages ----------
+   As Notion draws them: code on a flat warm-grey block with room inside,
+   tables with hairlines and a light header row, quotes with a solid bar,
+   spoilers as a toggle without a frame. */
+
+html[data-zr-layout="notion"]:root {
+    --color-markdown-pre-background: color-mix(in oklab, var(--color-text-default) 4%, transparent);
+    --color-markdown-pre-background-mentions: var(--color-markdown-pre-background);
+    --color-border-rendered-markdown-table: var(--zr-hairline);
+    --color-background-rendered-markdown-thead: color-mix(in oklab, var(--color-text-default) 4%, transparent);
+    --color-text-message-blockquote-border: color-mix(in oklab, var(--color-text-default) 80%, transparent);
+}
+
+html[data-zr-layout="notion"] .rendered_markdown pre {
+    border-radius: 4px;
+}
+
+html[data-zr-layout="notion"] .rendered_markdown code {
+    border-radius: 3px;
+}
+
+html[data-zr-layout="notion"] .rendered_markdown blockquote {
+    border-left-width: 3px;
+}
+
+html[data-zr-layout="notion"] .rendered_markdown table th {
+    font-weight: 500;
+}
+
+html[data-zr-layout="notion"] .rendered_markdown .spoiler-block {
+    border-color: transparent;
+    border-radius: 4px;
+    background-color: color-mix(in oklab, var(--color-text-default) 3%, transparent);
+}
+
+html[data-zr-layout="notion"] .rendered_markdown .spoiler-block .spoiler-header {
+    border-color: transparent;
+    font-weight: 500;
+}
