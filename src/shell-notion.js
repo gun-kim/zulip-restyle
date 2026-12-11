@@ -10,8 +10,10 @@
 //
 // Like the Discord shell (see src/shell-common.js) it only reads Zulip's
 // hidden sidebar and header, navigates with Zulip's own URLs, and never
-// changes Zulip's DOM. Topics of a channel that isn't open come from
-// Zulip's API, fetched when its caret is opened.
+// changes Zulip's DOM, with one exception: Notion has no member list, so
+// the right sidebar starts hidden through Zulip's own class (see
+// hideUserList). Topics of a channel that isn't open come from Zulip's
+// API, fetched when its caret is opened.
 
 const zrNotionShell = {
   active: false,
@@ -53,6 +55,28 @@ const zrNotionShell = {
     this.sidebarHost?.remove();
     this.pageHost?.remove();
     this.sidebarHost = this.pageHost = null;
+    this.restoreUserList();
+  },
+
+  // Zulip hides its user list with body.hide-right-sidebar, the class its
+  // own user-list button toggles, and remembers the user's choice in
+  // localStorage once they press that button. Until they have chosen, the
+  // Notion layout starts with the list hidden; leaving the layout puts it
+  // back unless they have chosen since.
+  userListChosen() {
+    return Object.keys(localStorage).some((k) => k.endsWith("__right-sidebar"));
+  },
+
+  hideUserList() {
+    if (this.userListChosen() || document.body.classList.contains("hide-right-sidebar")) return;
+    document.body.classList.add("hide-right-sidebar");
+    this.hidUserList = true;
+  },
+
+  restoreUserList() {
+    if (!this.hidUserList) return;
+    this.hidUserList = false;
+    if (!this.userListChosen()) document.body.classList.remove("hide-right-sidebar");
   },
 
   mount() {
@@ -70,6 +94,7 @@ const zrNotionShell = {
     pageRoot.addEventListener("click", (e) => this.onClick(e));
 
     document.documentElement.append(this.sidebarHost, this.pageHost);
+    this.hideUserList();
 
     this.observer = new MutationObserver(() => this.schedule());
     const watch = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] };
