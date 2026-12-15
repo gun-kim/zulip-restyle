@@ -228,3 +228,93 @@ function zrReadMembers() {
   }
   return people;
 }
+
+// ---------- Topics beyond Zulip's short list ----------
+//
+// Zulip's sidebar lists only some of a channel's topics (see zrReadSidebar).
+// The shells reach the others with "더보기", from Zulip's API.
+
+const ZR_MORE_TOPICS = 20; // topics each "더보기" adds
+
+// A channel's topics from the API, newest first. One request per channel
+// at a time; a cached list stays readable while a fresh one loads.
+const zrTopics = {
+  lists: new Map(), // channel id -> [{ name, max_id }]
+  loading: new Map(), // channel id -> the request's promise
+
+  get(id) {
+    return this.lists.get(id);
+  },
+
+  // Resolves once the list is there (at once if it is cached and no fresh
+  // one is wanted). Never rejects: a failed request leaves an empty list,
+  // or the cached one.
+  load(id, { refresh = false } = {}) {
+    if (this.loading.has(id)) return this.loading.get(id);
+    if (this.lists.has(id) && !refresh) return Promise.resolve();
+    const request = fetch(`/json/users/me/${encodeURIComponent(id)}/topics?allow_empty_topic_name=true`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.result !== "success") throw new Error(json.msg);
+        this.lists.set(id, json.topics.sort((a, b) => b.max_id - a.max_id));
+      })
+      .catch(() => {
+        if (!this.lists.has(id)) this.lists.set(id, []);
+      })
+      .finally(() => this.loading.delete(id));
+    this.loading.set(id, request);
+    return request;
+  },
+};
+
+// A topic from the API, shaped like one read from Zulip's sidebar. The API
+// gives no unread counts; the count on "더보기" stands for them.
+function zrApiTopic(channel, t) {
+  const resolved = t.name.startsWith("✔ ");
+  const bare = resolved ? t.name.slice(2) : t.name;
+  // Zulip shows the empty topic under a name of the organization's.
+  const name = bare || document.querySelector("#left-sidebar .empty-topic-display")?.textContent.trim() || "general chat";
+  const href = channel.href ? `${channel.href}/topic/${zrHashEncode(t.name)}` : null;
+  return { name, key: t.name.toLowerCase(), resolved, href, unread: 0, active: false };
+}
+
+// The topics "더보기" has added below `listed` (the topics already shown):
+// the first `added` of the channel's other topics, and whether any are
+// left. null while the list loads.
+function zrExtraTopics(channel, listed, added) {
+  const list = zrTopics.get(channel.id);
+  if (!list) return null;
+  const shown = new Set(listed.map((t) => t.key));
+  const rest = list.filter((t) => !shown.has(t.name.toLowerCase()));
+  return { topics: rest.slice(0, added).map((t) => zrApiTopic(channel, t)), left: rest.length > added };
+}
+
+// A topic's label: Zulip draws a resolved topic's check apart from its name.
+function zrTopicLabel(t) {
+  return t.resolved && !t.name.startsWith("✔") ? `✔ ${t.name}` : t.name;
+}
+
+// Zulip's URL encoding for narrow operands: encodeURIComponent with "%"
+// written as "." (and "." itself escaped first).
+function zrHashEncode(text) {
+  return encodeURIComponent(text).replace(/\./g, "%2E").replace(/%/g, ".");
+}
+
+// ---------- Redrawing ----------
+
+const ZR_FOCUS_KEYS = ["data-more", "data-less", "data-toggle", "data-folder", "data-menu-stream", "data-user-id", "data-action", "data-href"];
+
+// Replaces a container's rows, keeping the keyboard on the row it was on
+// (the new row with the same data-* key). When the last "더보기" is gone,
+// its "접기" takes the focus.
+function zrReplaceKeepingFocus(container, nodes) {
+  const focused = container.getRootNode().activeElement;
+  const inside = focused && container.contains(focused);
+  const key = inside && ZR_FOCUS_KEYS.find((a) => focused.hasAttribute(a));
+  const value = key && focused.getAttribute(key);
+  container.replaceChildren(...nodes);
+  if (!value) return;
+  const again = [...container.querySelectorAll(`[${key}]`)].find((n) => n.getAttribute(key) === value);
+  const stand = key === "data-more" ? container.querySelector(`[data-less="${CSS.escape(value)}"]`) : null;
+  (again || stand)?.focus({ preventScroll: true });
+}
