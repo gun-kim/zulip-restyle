@@ -248,6 +248,27 @@ button {
     height: 1em;
 }
 
+/* "더보기" and "접기" under the open channel's threads. */
+button.row {
+    width: 100%;
+    border: 0;
+    background: none;
+    text-align: left;
+}
+
+.row.more {
+    font-size: 0.9em;
+}
+
+.row.more .icon.less {
+    rotate: 180deg;
+}
+
+/* These rows have no menu button, so their count stays on hover. */
+.row.more:hover .count {
+    display: revert;
+}
+
 .count {
     flex: none;
     min-width: 18px;

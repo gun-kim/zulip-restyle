@@ -13,7 +13,9 @@
 // The root is open so the tests can measure it.
 //
 // Choosing a folder on the rail shows only that folder's channels in the
-// shell. Zulip's own collapse state is never touched.
+// shell. Zulip's own collapse state is never touched. The open channel's
+// topics are Zulip's short list; "더보기" adds the older ones from Zulip's
+// API (zrTopics in src/shell-common.js).
 //
 // The member list on the right works the same way: Zulip's user list stays
 // hidden and live, and <zr-discord-members> draws its people grouped by
@@ -28,6 +30,7 @@ const zrDiscordShell = {
   cancelWait: null,
   queued: false,
   folder: null, // "home" or a folder section id
+  extra: new Map(), // channel id -> how many topics "더보기" has added
   lastHash: null,
   lastActive: null,
   me: null,
@@ -140,9 +143,9 @@ const zrDiscordShell = {
     if (this.folder === null) this.folder = owner ? owner.id : "home";
     if (this.folder !== "home" && !data.folders.some((f) => f.id === this.folder)) this.folder = "home";
 
-    this.rail.replaceChildren(...this.renderRail(data));
-    if (this.memberList) this.memberList.replaceChildren(...this.renderMembers(this.readMembers()));
-    this.panel.replaceChildren(...(this.folder === "home" ? this.renderHome(data) : this.renderFolder(data)), this.renderUser(data));
+    zrReplaceKeepingFocus(this.rail, this.renderRail(data));
+    if (this.memberList) zrReplaceKeepingFocus(this.memberList, this.renderMembers(this.readMembers()));
+    zrReplaceKeepingFocus(this.panel, [...(this.folder === "home" ? this.renderHome(data) : this.renderFolder(data)), this.renderUser(data)]);
   },
 
   renderRail(data) {
@@ -210,15 +213,58 @@ const zrDiscordShell = {
       );
       r.append(zrEl("button", { class: "row-menu", "data-menu-stream": c.id, title: "채널 메뉴", "aria-label": "채널 메뉴" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-dots)" })));
       list.append(r);
-      if (c.active) {
-        for (const t of c.topics) {
-          list.append(
-            zrRow({ href: t.href, active: t.active, unread: t.unread, bold: t.unread > 0, cls: "topic" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-thread)" }), t.name),
-          );
-        }
-      }
+      if (c.active) list.append(...this.renderTopics(c));
     }
     return [zrEl("header", { class: "panel-head" }, zrEl("span", {}, folder.name)), list];
+  },
+
+  // The open channel's topics, as threads: Zulip's own short list (with
+  // unread counts), then, when Zulip left topics out, "더보기", which adds
+  // the older ones from the API a page at a time, and "접기".
+  renderTopics(c) {
+    const out = c.topics.map((t) => this.topicRow(t));
+    const added = this.extra.get(c.id) || 0;
+    if (!added) {
+      if (c.more) out.push(this.moreRow(c.id, c.more));
+      return out;
+    }
+    const extra = zrExtraTopics(c, c.topics, added);
+    if (!extra) {
+      // The same row, busy, so the keyboard stays on it.
+      out.push(this.moreRow(c.id, null, { busy: true }));
+      return out;
+    }
+    out.push(...extra.topics.map((t) => this.topicRow(t)));
+    if (extra.left) out.push(this.moreRow(c.id, null));
+    out.push(this.lessRow(c.id));
+    return out;
+  },
+
+  topicRow(t) {
+    return zrRow(
+      { href: t.href, active: t.active, unread: t.unread, bold: t.unread > 0, cls: "topic" },
+      zrEl("span", { class: "icon", style: "--icon: var(--zr-s-thread)" }),
+      zrTopicLabel(t),
+    );
+  },
+
+  moreRow(id, hidden, { busy = false } = {}) {
+    return zrEl(
+      "button",
+      { class: "row topic more", "data-more": id, "aria-disabled": busy, "aria-busy": busy },
+      zrEl("span", { class: "icon", style: "--icon: var(--zr-s-dots)" }),
+      zrEl("span", { class: "label" }, busy ? "불러오는 중…" : "더보기"),
+      hidden?.unread ? zrEl("span", { class: "count" + (hidden.mention ? " mention" : "") }, String(hidden.unread)) : null,
+    );
+  },
+
+  lessRow(id) {
+    return zrEl(
+      "button",
+      { class: "row topic more", "data-less": id },
+      zrEl("span", { class: "icon less", style: "--icon: var(--zr-s-chevron-down)" }),
+      zrEl("span", { class: "label" }, "접기"),
+    );
   },
 
   renderUser(data) {
@@ -292,9 +338,26 @@ const zrDiscordShell = {
   },
 
   onClick(e) {
-    const target = e.composedPath().find((n) => n instanceof Element && (n.dataset?.href || n.dataset?.folder || n.dataset?.menuStream));
+    const target = e.composedPath().find(
+      (n) => n instanceof Element && (n.dataset?.href || n.dataset?.folder || n.dataset?.menuStream || n.dataset?.more || n.dataset?.less),
+    );
     if (!target) return;
     e.preventDefault();
+    if (target.dataset.more) {
+      if (target.getAttribute("aria-disabled") === "true") return;
+      const id = target.dataset.more;
+      const added = this.extra.get(id) || 0;
+      // The first press asks for a fresh list, so new topics show up.
+      if (!added && !zrTopics.loading.has(id)) zrTopics.load(id, { refresh: true }).then(() => this.schedule());
+      this.extra.set(id, added + ZR_MORE_TOPICS);
+      this.render();
+      return;
+    }
+    if (target.dataset.less) {
+      this.extra.delete(target.dataset.less);
+      this.render();
+      return;
+    }
     if (target.dataset.menuStream) {
       // Zulip's own channel menu, opened from its hidden sidebar row.
       const id = target.dataset.menuStream;

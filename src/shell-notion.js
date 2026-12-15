@@ -13,11 +13,10 @@
 // changes Zulip's DOM, with one exception: Notion has no member list, so
 // the right sidebar starts hidden through Zulip's own class (see
 // hideUserList). Topics of a channel that isn't open come from Zulip's
-// API, fetched when its caret is opened, and so do the older topics that
-// Zulip's short list leaves out, when "더보기" is pressed.
+// API (zrTopics), fetched when its caret is opened, and so do the older
+// topics that Zulip's short list leaves out, when "더보기" is pressed.
 
 const ZR_FIRST_TOPICS = 8; // topics shown for a channel expanded by hand
-const ZR_MORE_TOPICS = 20; // topics each "더보기" adds
 
 const zrNotionShell = {
   active: false,
@@ -31,8 +30,6 @@ const zrNotionShell = {
   realm: null,
   open: new Set(), // channel ids expanded by the user
   closed: new Set(), // active channels the user collapsed
-  topics: new Map(), // channel id -> [{ name, max_id }] from the API, newest first
-  loading: new Set(), // channel ids whose topics are being fetched
   extra: new Map(), // channel id -> how many topics "더보기" has added
 
   update(site) {
@@ -138,16 +135,7 @@ const zrNotionShell = {
 
   render() {
     const data = zrReadSidebar(this.me?.id);
-    // The rows are rebuilt; keep the keyboard on the row it was on.
-    const focused = this.sidebar.getRootNode().activeElement;
-    const key = focused && ["data-more", "data-less", "data-toggle", "data-href", "data-action"].find((a) => focused.hasAttribute(a));
-    const value = key && focused.getAttribute(key);
-    this.sidebar.replaceChildren(...this.renderSidebar(data));
-    if (key && value) {
-      const again = [...this.sidebar.querySelectorAll(`[${key}]`)].find((n) => n.getAttribute(key) === value);
-      // After the last "더보기" its row is gone; "접기" takes its place.
-      (again || (key === "data-more" && this.sidebar.querySelector(`[data-less="${CSS.escape(value)}"]`)))?.focus({ preventScroll: true });
-    }
+    zrReplaceKeepingFocus(this.sidebar, this.renderSidebar(data));
     this.placePage();
     this.renderPage(data);
   },
@@ -226,14 +214,14 @@ const zrNotionShell = {
   // older ones from the API below them, a page at a time, and "접기" goes
   // back to the short list.
   renderTopics(c) {
-    const fetched = this.topics.get(c.id);
+    const fetched = zrTopics.get(c.id);
     let base = c.topics;
     if (!base.length) {
       if (!fetched) {
         this.loadTopics(c.id);
         return [this.subNote("불러오는 중…")];
       }
-      base = fetched.slice(0, ZR_FIRST_TOPICS).map((t) => this.apiTopic(c, t));
+      base = fetched.slice(0, ZR_FIRST_TOPICS).map((t) => zrApiTopic(c, t));
       if (!base.length) return [this.subNote("하위 페이지 없음")];
     }
     const out = base.map((t) => this.topicRow(t));
@@ -246,15 +234,14 @@ const zrNotionShell = {
       if (hidden) out.push(this.moreRow(c.id, hidden));
       return out;
     }
-    if (!fetched) {
+    const extra = zrExtraTopics(c, base, added);
+    if (!extra) {
       // The same row, busy, so the keyboard stays on it.
       out.push(this.moreRow(c.id, null, { busy: true }));
       return out;
     }
-    const shown = new Set(base.map((t) => t.key));
-    const rest = fetched.filter((t) => !shown.has(t.name.toLowerCase()));
-    out.push(...rest.slice(0, added).map((t) => this.topicRow(this.apiTopic(c, t))));
-    if (rest.length > added) out.push(this.moreRow(c.id, null));
+    out.push(...extra.topics.map((t) => this.topicRow(t)));
+    if (extra.left) out.push(this.moreRow(c.id, null));
     out.push(this.lessRow(c.id));
     return out;
   },
@@ -264,19 +251,8 @@ const zrNotionShell = {
       { href: t.href, active: t.active, unread: t.unread, bold: t.unread > 0, cls: "page sub" },
       zrEl("span", { class: "caret-space" }),
       zrEl("span", { class: "page-icon plain" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-topic)" })),
-      // Zulip draws a resolved topic's check apart from its name.
-      t.resolved && !t.name.startsWith("✔") ? `✔ ${t.name}` : t.name,
+      zrTopicLabel(t),
     );
-  },
-
-  // A topic from the API, shaped like one read from Zulip's sidebar. The
-  // API gives no unread counts; Zulip's "더보기" count stands for them.
-  apiTopic(c, t) {
-    const resolved = t.name.startsWith("✔ ");
-    const bare = resolved ? t.name.slice(2) : t.name;
-    // Zulip shows the empty topic under a name of the organization's.
-    const name = bare || document.querySelector("#left-sidebar .empty-topic-display")?.textContent.trim() || "general chat";
-    return { name, key: t.name.toLowerCase(), resolved, href: c.href ? `${c.href}/topic/${zrHashEncode(t.name)}` : null, unread: 0, active: false };
   },
 
   moreRow(id, hidden, { busy = false } = {}) {
@@ -304,25 +280,11 @@ const zrNotionShell = {
     return zrEl("div", { class: "sub-empty" }, text);
   },
 
-  // One request per channel at a time. A cached list is shown while a
-  // fresh one loads, so opening a channel again or pressing "더보기"
-  // picks up topics started since.
-  loadTopics(id, { refresh = false } = {}) {
-    if (this.loading.has(id) || (this.topics.has(id) && !refresh)) return;
-    this.loading.add(id);
-    fetch(`/json/users/me/${encodeURIComponent(id)}/topics?allow_empty_topic_name=true`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.result !== "success") throw new Error(json.msg);
-        this.topics.set(id, json.topics.sort((a, b) => b.max_id - a.max_id));
-      })
-      .catch(() => {
-        if (!this.topics.has(id)) this.topics.set(id, []);
-      })
-      .finally(() => {
-        this.loading.delete(id);
-        this.schedule();
-      });
+  // Opening a channel again or pressing "더보기" asks for a fresh list,
+  // so topics started since show up; the cached one stays meanwhile.
+  loadTopics(id, options) {
+    if (zrTopics.loading.has(id)) return;
+    zrTopics.load(id, options).then(() => this.schedule());
   },
 
   // ---------- Page header ----------
@@ -436,9 +398,3 @@ const zrNotionShell = {
     if (href?.startsWith("#")) location.hash = href.slice(1);
   },
 };
-
-// Zulip's URL encoding for narrow operands: encodeURIComponent with "%"
-// written as "." (and "." itself escaped first).
-function zrHashEncode(text) {
-  return encodeURIComponent(text).replace(/\./g, "%2E").replace(/%/g, ".");
-}

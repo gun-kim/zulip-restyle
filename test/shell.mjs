@@ -1,7 +1,7 @@
 // Discord layout shell: does the navigation it draws actually work?
 //   node test/shell.mjs
 import assert from "node:assert/strict";
-import { launch, login, setSite, waitForTheme, overlaysCovered, BASE } from "./lib.mjs";
+import { launch, login, setSite, waitForTheme, overlaysCovered, BASE, EMAIL } from "./lib.mjs";
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // local test server
 const SITE = { enabled: true, theme: "midnight", layout: "discord", icons: "regular", font: "hangul", avatars: "square", width: "full" };
@@ -130,6 +130,26 @@ await check("navigating elsewhere follows: a channel in another folder selects t
   const id = await page.evaluate(async () => (await (await fetch("/json/streams")).json()).streams.find((s) => s.name === "작전과").stream_id);
   await page.evaluate((i) => (location.hash = `#narrow/channel/${i}-x`), id);
   await page.waitForFunction(() => document.querySelector("zr-discord-shell").shadowRoot.querySelector(".panel-head")?.textContent.trim() === "작전");
+});
+
+await check("a channel with many topics: 더보기 adds the older ones once each, 접기 goes back", async () => {
+  // Zulip lists a channel's 6 most recent topics, more only if they have
+  // unread messages; these are the account's own, so they are read.
+  for (let i = 1; i <= 12; i++) await sendAs(EMAIL, "공지", `더보기 확인 ${i}`, "토픽 목록 확인용");
+  const id = await page.evaluate(async () => (await (await fetch("/json/streams")).json()).streams.find((s) => s.name === "공지").stream_id);
+  await page.evaluate((i) => (location.hash = `#narrow/channel/${i}-x`), id);
+  await page.waitForFunction(() => document.querySelector("zr-discord-shell").shadowRoot.querySelector("[data-more]"), null, { timeout: 15000 });
+  assert.ok(!(await view()).rows.some((r) => r.label === "더보기 확인 1"), "the oldest topic is listed before 더보기");
+  await click("[data-more]");
+  await page.waitForFunction(() =>
+    [...document.querySelector("zr-discord-shell").shadowRoot.querySelectorAll(".row.topic .label")].some((l) => l.textContent.trim() === "더보기 확인 1"),
+  );
+  const labels = (await view()).rows.filter((r) => r.topic).map((r) => r.label);
+  assert.equal(labels.length, new Set(labels).size, `a topic is listed twice: ${labels.join(", ")}`);
+  await click("[data-less]");
+  await page.waitForTimeout(200);
+  assert.ok(!(await view()).rows.some((r) => r.label === "더보기 확인 1"), "접기 left the older topics");
+  assert.ok(await page.evaluate(() => Boolean(document.querySelector("zr-discord-shell").shadowRoot.querySelector("[data-more]"))), "no 더보기 after 접기");
 });
 
 await check("a DM opened from home navigates and selects home", async () => {
