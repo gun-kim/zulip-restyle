@@ -13,7 +13,11 @@
 // changes Zulip's DOM, with one exception: Notion has no member list, so
 // the right sidebar starts hidden through Zulip's own class (see
 // hideUserList). Topics of a channel that isn't open come from Zulip's
-// API, fetched when its caret is opened.
+// API, fetched when its caret is opened, and so do the older topics that
+// Zulip's short list leaves out, when "더보기" is pressed.
+
+const ZR_FIRST_TOPICS = 8; // topics shown for a channel expanded by hand
+const ZR_MORE_TOPICS = 20; // topics each "더보기" adds
 
 const zrNotionShell = {
   active: false,
@@ -27,7 +31,9 @@ const zrNotionShell = {
   realm: null,
   open: new Set(), // channel ids expanded by the user
   closed: new Set(), // active channels the user collapsed
-  topics: new Map(), // channel id -> [{ name }], fetched on expand
+  topics: new Map(), // channel id -> [{ name, max_id }] from the API, newest first
+  loading: new Set(), // channel ids whose topics are being fetched
+  extra: new Map(), // channel id -> how many topics "더보기" has added
 
   update(site) {
     const on = site?.layout === "notion";
@@ -132,7 +138,16 @@ const zrNotionShell = {
 
   render() {
     const data = zrReadSidebar(this.me?.id);
+    // The rows are rebuilt; keep the keyboard on the row it was on.
+    const focused = this.sidebar.getRootNode().activeElement;
+    const key = focused && ["data-more", "data-less", "data-toggle", "data-href", "data-action"].find((a) => focused.hasAttribute(a));
+    const value = key && focused.getAttribute(key);
     this.sidebar.replaceChildren(...this.renderSidebar(data));
+    if (key && value) {
+      const again = [...this.sidebar.querySelectorAll(`[${key}]`)].find((n) => n.getAttribute(key) === value);
+      // After the last "더보기" its row is gone; "접기" takes its place.
+      (again || (key === "data-more" && this.sidebar.querySelector(`[data-less="${CSS.escape(value)}"]`)))?.focus({ preventScroll: true });
+    }
     this.placePage();
     this.renderPage(data);
   },
@@ -205,35 +220,109 @@ const zrNotionShell = {
     return out;
   },
 
-  // Sub-pages: Zulip's own topic list for the open channel (with unread
-  // counts), fetched topic names for a channel expanded by hand.
+  // Sub-pages. The open channel starts with Zulip's own short topic list
+  // (with unread counts); a channel expanded by hand with its most recent
+  // topics from the API. When there are more, a "더보기" row adds the
+  // older ones from the API below them, a page at a time, and "접기" goes
+  // back to the short list.
   renderTopics(c) {
-    let topics = c.topics.length ? c.topics : null;
-    if (!topics) {
-      const fetched = this.topics.get(c.id);
+    const fetched = this.topics.get(c.id);
+    let base = c.topics;
+    if (!base.length) {
       if (!fetched) {
-        this.fetchTopics(c.id);
-        return [zrEl("div", { class: "sub-empty" }, "불러오는 중…")];
+        this.loadTopics(c.id);
+        return [this.subNote("불러오는 중…")];
       }
-      topics = fetched.slice(0, 8).map((t) => ({ name: t.name, href: c.href ? `${c.href}/topic/${zrHashEncode(t.name)}` : null, unread: 0, active: false }));
-      if (!topics.length) return [zrEl("div", { class: "sub-empty" }, "하위 페이지 없음")];
+      base = fetched.slice(0, ZR_FIRST_TOPICS).map((t) => this.apiTopic(c, t));
+      if (!base.length) return [this.subNote("하위 페이지 없음")];
     }
-    return topics.map((t) =>
-      zrRow({ href: t.href, active: t.active, unread: t.unread, bold: t.unread > 0, cls: "page sub" }, zrEl("span", { class: "caret-space" }), zrEl("span", { class: "page-icon plain" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-topic)" })), t.name),
+    const out = base.map((t) => this.topicRow(t));
+
+    const added = this.extra.get(c.id) || 0;
+    if (!added) {
+      // Zulip's row says whether it left topics out; for a channel
+      // expanded by hand, the API list does.
+      const hidden = c.topics.length ? c.more : fetched.length > base.length ? { unread: 0, mention: false } : null;
+      if (hidden) out.push(this.moreRow(c.id, hidden));
+      return out;
+    }
+    if (!fetched) {
+      // The same row, busy, so the keyboard stays on it.
+      out.push(this.moreRow(c.id, null, { busy: true }));
+      return out;
+    }
+    const shown = new Set(base.map((t) => t.key));
+    const rest = fetched.filter((t) => !shown.has(t.name.toLowerCase()));
+    out.push(...rest.slice(0, added).map((t) => this.topicRow(this.apiTopic(c, t))));
+    if (rest.length > added) out.push(this.moreRow(c.id, null));
+    out.push(this.lessRow(c.id));
+    return out;
+  },
+
+  topicRow(t) {
+    return zrRow(
+      { href: t.href, active: t.active, unread: t.unread, bold: t.unread > 0, cls: "page sub" },
+      zrEl("span", { class: "caret-space" }),
+      zrEl("span", { class: "page-icon plain" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-topic)" })),
+      // Zulip draws a resolved topic's check apart from its name.
+      t.resolved && !t.name.startsWith("✔") ? `✔ ${t.name}` : t.name,
     );
   },
 
-  async fetchTopics(id) {
-    this.topics.set(id, null);
-    try {
-      const res = await fetch(`/json/users/me/${encodeURIComponent(id)}/topics`);
-      const json = await res.json();
-      const list = (json.topics || []).sort((a, b) => b.max_id - a.max_id);
-      this.topics.set(id, list);
-    } catch {
-      this.topics.set(id, []);
-    }
-    this.schedule();
+  // A topic from the API, shaped like one read from Zulip's sidebar. The
+  // API gives no unread counts; Zulip's "더보기" count stands for them.
+  apiTopic(c, t) {
+    const resolved = t.name.startsWith("✔ ");
+    const bare = resolved ? t.name.slice(2) : t.name;
+    // Zulip shows the empty topic under a name of the organization's.
+    const name = bare || document.querySelector("#left-sidebar .empty-topic-display")?.textContent.trim() || "general chat";
+    return { name, key: t.name.toLowerCase(), resolved, href: c.href ? `${c.href}/topic/${zrHashEncode(t.name)}` : null, unread: 0, active: false };
+  },
+
+  moreRow(id, hidden, { busy = false } = {}) {
+    return zrEl(
+      "button",
+      { class: "row page sub more", "data-more": id, "aria-disabled": busy, "aria-busy": busy },
+      zrEl("span", { class: "caret-space" }),
+      zrEl("span", { class: "page-icon plain" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-dots)" })),
+      zrEl("span", { class: "label" }, busy ? "불러오는 중…" : "더보기"),
+      hidden?.unread ? zrEl("span", { class: "count" + (hidden.mention ? " mention" : "") }, String(hidden.unread)) : null,
+    );
+  },
+
+  lessRow(id) {
+    return zrEl(
+      "button",
+      { class: "row page sub more", "data-less": id },
+      zrEl("span", { class: "caret-space" }),
+      zrEl("span", { class: "page-icon plain" }, zrEl("span", { class: "icon less", style: "--icon: var(--zr-s-chevron-down)" })),
+      zrEl("span", { class: "label" }, "접기"),
+    );
+  },
+
+  subNote(text) {
+    return zrEl("div", { class: "sub-empty" }, text);
+  },
+
+  // One request per channel at a time. A cached list is shown while a
+  // fresh one loads, so opening a channel again or pressing "더보기"
+  // picks up topics started since.
+  loadTopics(id, { refresh = false } = {}) {
+    if (this.loading.has(id) || (this.topics.has(id) && !refresh)) return;
+    this.loading.add(id);
+    fetch(`/json/users/me/${encodeURIComponent(id)}/topics?allow_empty_topic_name=true`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.result !== "success") throw new Error(json.msg);
+        this.topics.set(id, json.topics.sort((a, b) => b.max_id - a.max_id));
+      })
+      .catch(() => {
+        if (!this.topics.has(id)) this.topics.set(id, []);
+      })
+      .finally(() => {
+        this.loading.delete(id);
+        this.schedule();
+      });
   },
 
   // ---------- Page header ----------
@@ -303,7 +392,9 @@ const zrNotionShell = {
   // ---------- Clicks ----------
 
   onClick(e) {
-    const target = e.composedPath().find((n) => n instanceof Element && (n.dataset?.href !== undefined || n.dataset?.toggle || n.dataset?.action));
+    const target = e.composedPath().find(
+      (n) => n instanceof Element && (n.dataset?.href !== undefined || n.dataset?.toggle || n.dataset?.action || n.dataset?.more || n.dataset?.less),
+    );
     if (!target) return;
     e.preventDefault();
     if (target.dataset.toggle) {
@@ -311,11 +402,27 @@ const zrNotionShell = {
       const channel = zrReadSidebar().folders.flatMap((f) => f.channels).find((c) => c.id === id);
       if (this.isOpen(channel || { id })) {
         this.open.delete(id);
+        this.extra.delete(id);
         if (channel?.active) this.closed.add(id);
       } else {
         this.open.add(id);
         this.closed.delete(id);
+        if (!channel?.topics.length) this.loadTopics(id, { refresh: true });
       }
+      this.render();
+      return;
+    }
+    if (target.dataset.more) {
+      if (target.getAttribute("aria-disabled") === "true") return;
+      const id = target.dataset.more;
+      const added = this.extra.get(id) || 0;
+      if (!added) this.loadTopics(id, { refresh: true });
+      this.extra.set(id, added + ZR_MORE_TOPICS);
+      this.render();
+      return;
+    }
+    if (target.dataset.less) {
+      this.extra.delete(target.dataset.less);
       this.render();
       return;
     }

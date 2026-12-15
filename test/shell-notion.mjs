@@ -1,7 +1,7 @@
 // Notion layout shell: does the page tree and page header actually work?
 //   node test/shell-notion.mjs
 import assert from "node:assert/strict";
-import { launch, login, setSite, waitForTheme, overlaysCovered, BASE } from "./lib.mjs";
+import { launch, login, setSite, waitForTheme, overlaysCovered, BASE, EMAIL } from "./lib.mjs";
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // local test server
 const SITE = { enabled: true, theme: "paper", layout: "notion", icons: "thin", font: "hangul", avatars: "square", width: "full" };
@@ -131,6 +131,26 @@ await check("the caret on another channel loads its topics from Zulip's API", as
   await waitTitle("외출 신청");
   // Zulip's own channel links are "#narrow/channel/<id>", with or without a name.
   assert.match(await page.evaluate(() => location.hash), new RegExp(`^#narrow/channel/${streams["행정반"]}[-/]`));
+});
+
+await check("a channel with many topics: 더보기 adds the older ones once each, 접기 goes back", async () => {
+  // Zulip lists a channel's 6 most recent topics, more only if they have
+  // unread messages; these are the account's own, so they are read.
+  for (let i = 1; i <= 12; i++) await sendAs(EMAIL, "공지", `더보기 확인 ${i}`, "토픽 목록 확인용");
+  await clickRow("공지");
+  await waitTitle("공지");
+  await page.waitForFunction(() => document.querySelector("zr-notion-sidebar").shadowRoot.querySelector("[data-more]"), null, { timeout: 15000 });
+  assert.ok(!(await rows()).some((r) => r.label === "더보기 확인 1"), "the oldest topic is listed before 더보기");
+  await side(`root.querySelector("[data-more]").click();`);
+  await page.waitForFunction(() =>
+    [...document.querySelector("zr-notion-sidebar").shadowRoot.querySelectorAll(".row.sub .label")].some((l) => l.textContent.trim() === "더보기 확인 1"),
+  );
+  const labels = (await rows()).filter((r) => r.sub).map((r) => r.label);
+  assert.equal(labels.length, new Set(labels).size, `a topic is listed twice: ${labels.join(", ")}`);
+  await side(`root.querySelector("[data-less]").click();`);
+  await page.waitForTimeout(200);
+  assert.ok(!(await rows()).some((r) => r.label === "더보기 확인 1"), "접기 left the older topics");
+  assert.ok(await side(`return Boolean(root.querySelector("[data-more]"));`), "no 더보기 after 접기");
 });
 
 await check("a private message page opens the DM", async () => {
