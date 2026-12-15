@@ -1,4 +1,4 @@
-// Unit tests for src/sites.js (no browser, no server).
+// Unit tests for src/sites.js and src/theme-modes.js (no browser, no server).
 //   node test/unit-sites.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -58,5 +58,14 @@ t("origin patterns, exact", () =>
   assert.deepEqual([...patterns("chat.example.com")], ["http://chat.example.com/*", "https://chat.example.com/*"]));
 t("origin patterns, wildcard", () =>
   assert.deepEqual([...patterns("*.example.com")], ["http://*.example.com/*", "https://*.example.com/*"]));
+
+t("src/theme-modes.js is in step with themes/themes.json", () => {
+  const themes = JSON.parse(fs.readFileSync(path.join(ROOT, "themes", "themes.json"), "utf8"));
+  const box = vm.createContext({});
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "theme-modes.js"), "utf8") + "\nthis.modes = ZR_THEME_MODES;", box);
+  const want = Object.fromEntries(Object.entries(themes).map(([id, theme]) => [id, theme.mode]));
+  assert.equal(JSON.stringify(box.modes), JSON.stringify(want), "run node tools/build-themes.mjs");
+  for (const [id, mode] of Object.entries(want)) assert.ok(mode === "light" || mode === "dark", `${id}: ${mode}`);
+});
 
 process.exit(failed ? 1 : 0);

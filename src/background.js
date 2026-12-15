@@ -5,11 +5,21 @@ importScripts("sites.js");
 
 const SCRIPT_ID = "zr-main";
 const CONTENT = {
-  js: ["src/sites.js", "src/dynamic.js", "src/shell-common.js", "src/shell-discord.js", "src/shell-notion.js", "src/content.js"],
+  js: [
+    "src/sites.js",
+    "src/theme-modes.js",
+    "src/scheme.js",
+    "src/dynamic.js",
+    "src/shell-common.js",
+    "src/shell-discord.js",
+    "src/shell-notion.js",
+    "src/content.js",
+  ],
   css: [
     "styles/themes.css",
     "styles/polish.css",
     "styles/icons.css",
+    "styles/settings.css",
     "styles/layout.css",
     "styles/layout-notion.css",
     "styles/layout-discord.css",

@@ -6,7 +6,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { launch, login, setSite, waitForTheme, setColorScheme, ROOT, HOST } from "./lib.mjs";
 
-const THEMES = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "themes", "themes.json"), "utf8")));
+const THEME_DEFS = JSON.parse(fs.readFileSync(path.join(ROOT, "themes", "themes.json"), "utf8"));
+const THEMES = Object.keys(THEME_DEFS);
+const THEME_MODES = Object.fromEntries(THEMES.map((t) => [t, THEME_DEFS[t].mode]));
 const BASE_SITE = { enabled: true, theme: "calm", layout: "zulip", icons: "zulip", font: "off", avatars: "square", width: "full" };
 
 const results = [];
@@ -37,6 +39,10 @@ const measure = () =>
     return {
       background: cs("#main_div")?.backgroundColor,
       mention: cs(".rendered_markdown .user-mention")?.backgroundColor,
+      // Zulip's code colors recipient bars for its own light/dark setting.
+      bar: cs(".message_header_stream .message-header-contents")?.backgroundColor,
+      scheme: getComputedStyle(document.documentElement).colorScheme,
+      zulipClass: [...document.documentElement.classList].filter((c) => c === "dark-theme" || c === "color-scheme-automatic").join(" "),
       sidebar: cs("#left-sidebar-navigation-area")?.color,
       headerHeight: q("#message_view_header")?.getBoundingClientRect().height,
       // Where Zulip starts the feed: --navbar-fixed-height, as it resolves.
@@ -69,7 +75,9 @@ const apply = async (patch) => {
   return measure();
 };
 
-for (const mode of ["light", "dark", "zulip-dark"]) {
+// How each theme looks under each of Zulip's light/dark settings.
+const looks = {};
+for (const mode of ["light", "dark", "zulip-dark", "zulip-light"]) {
   await setSite(env, null);
   await waitForTheme(page, null);
   await setColorScheme(page, mode);
@@ -81,12 +89,37 @@ for (const mode of ["light", "dark", "zulip-dark"]) {
     const print = (m) => `${m.background} / ${m.mention}`;
     for (const theme of THEMES) {
       const m = await apply({ theme });
+      (looks[theme] ||= {})[mode] = m;
       assert.notEqual(print(m), print(stock), `${theme} looks like stock`);
       assert.ok(!seen.has(print(m)), `${theme} looks like ${seen.get(print(m))}`);
       seen.set(print(m), theme);
     }
   });
+  await check(`[${mode}] turning the theme off gives Zulip its own light/dark back`, async () => {
+    await setSite(env, null);
+    await waitForTheme(page, null);
+    const m = await measure();
+    assert.equal(m.zulipClass, stock.zulipClass);
+    assert.equal(m.scheme, stock.scheme);
+    assert.equal(m.bar, stock.bar);
+  });
 }
+await check("each color theme has its own brightness, whatever Zulip's setting", async () => {
+  for (const theme of THEMES) {
+    const want = THEME_MODES[theme] === "dark" ? "dark" : "light";
+    const [first, ...rest] = Object.entries(looks[theme] || {});
+    assert.ok(first, `${theme} was not measured`);
+    for (const [mode, m] of [first, ...rest]) {
+      assert.equal(m.scheme, want, `${theme} under ${mode}: color-scheme ${m.scheme}`);
+      assert.equal(m.zulipClass, want === "dark" ? "dark-theme" : "", `${theme} under ${mode}: classes "${m.zulipClass}"`);
+    }
+    for (const [mode, m] of rest) {
+      for (const key of ["background", "mention", "bar"]) {
+        assert.equal(m[key], first[1][key], `${theme}: ${key} under ${mode} differs from ${first[0]}`);
+      }
+    }
+  }
+});
 await setColorScheme(page, "light");
 await setSite(env, null);
 await waitForTheme(page, null);
@@ -159,6 +192,27 @@ await check("disabled site: everything back to stock", async () => {
   await waitForTheme(page, null);
   await page.waitForTimeout(300);
   assert.deepEqual(await measure(), stock);
+});
+
+await check("Zulip's theme and font size settings are hidden while on, back when off", async () => {
+  const visible = () =>
+    page.evaluate(() => {
+      const shown = (el) => Boolean(el) && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 0;
+      return {
+        theme: shown(document.querySelector("#user_color_scheme")?.closest(".input-group")),
+        fontSize: shown(document.querySelector("#user-preferences .font-size-setting")),
+        lineSpacing: shown(document.querySelector("#user-preferences .line-height-setting")),
+      };
+    });
+  await page.evaluate(() => (location.hash = "#settings/preferences"));
+  await page.waitForSelector("#user-preferences", { state: "visible" });
+  await apply({});
+  assert.deepEqual(await visible(), { theme: false, fontSize: false, lineSpacing: true });
+  await setSite(env, null);
+  await waitForTheme(page, null);
+  assert.deepEqual(await visible(), { theme: true, fontSize: true, lineSpacing: true });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
 });
 
 // ---------- Popup ----------

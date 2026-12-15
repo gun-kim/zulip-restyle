@@ -1,7 +1,9 @@
-// Runs at document_start on registered sites. All it does is set data-zr-*
+// Runs at document_start on registered sites. Mostly it sets data-zr-*
 // attributes on <html>; every rule in styles/ is scoped to them. It never
 // adds, moves or removes Zulip's own elements, so Zulip's code sees the DOM
 // it expects, and clearing the attributes restores the stock look at once.
+// The one class of Zulip's it sets is its dark-mode class, so the theme's
+// own brightness shows (src/scheme.js); that, too, is undone when off.
 (() => {
   if (globalThis.__zrLoaded) return;
   globalThis.__zrLoaded = true;
@@ -13,6 +15,7 @@
     if (!site || !site.enabled) return {};
     return {
       "data-zr-theme": site.theme,
+      "data-zr-scheme": ZR_THEME_MODES[site.theme] || "light", // src/theme-modes.js
       "data-zr-layout": site.layout,
       "data-zr-icons": site.icons,
       "data-zr-font": site.font,
@@ -22,6 +25,7 @@
   }
 
   function apply(site) {
+    zrScheme.update(site && site.enabled ? site : null); // src/scheme.js
     zrDynamic.update(site && site.enabled ? site : null); // src/dynamic.js
     zrDiscordShell.update(site && site.enabled ? site : null); // src/shell-discord.js
     zrNotionShell.update(site && site.enabled ? site : null); // src/shell-notion.js

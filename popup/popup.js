@@ -60,9 +60,11 @@ async function removeSite(host) {
   await render();
 }
 
+// Each theme is light or dark of its own, whatever Zulip's setting is, so
+// the list says which.
 function fillThemes(select) {
   for (const [id, theme] of Object.entries(themes)) {
-    select.append(new Option(theme.name, id));
+    select.append(new Option(`${theme.name} · ${theme.mode === "dark" ? "다크" : "라이트"}`, id));
   }
 }
 

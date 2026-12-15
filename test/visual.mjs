@@ -15,7 +15,7 @@
 // (font, width); pass --geometry off for those runs.
 import fs from "node:fs";
 import path from "node:path";
-import { launch, login, setSite, waitForTheme, setColorScheme, setZulipSettings, outDir } from "./lib.mjs";
+import { launch, login, setSite, waitForTheme, setColorScheme, setZulipSettings, outDir, ROOT } from "./lib.mjs";
 import { capture, compare, pathsFor } from "./measure.mjs";
 import { screens as allScreens } from "./screens.mjs";
 
@@ -27,6 +27,13 @@ const args = Object.fromEntries(
 );
 const themes = (args.themes || "calm").split(",");
 const modes = (args.modes || "light,dark").split(",");
+// A theme has its own brightness whatever Zulip's setting is (src/scheme.js),
+// so it is compared with stock Zulip in that brightness, under each of the
+// modes given that reach it ("light"/"zulip-light", "dark"/"zulip-dark").
+const THEME_MODES = Object.fromEntries(
+  Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, "themes", "themes.json"), "utf8"))).map(([id, t]) => [id, t.mode]),
+);
+const brightness = (mode) => (mode.endsWith("dark") ? "dark" : "light");
 const widths = (args.widths || "1400,1000,700").split(",").map(Number);
 const font = args.font || "off";
 const layoutPreset = args.layout || "zulip";
@@ -72,6 +79,8 @@ for (const width of widths) {
   const page = await login(env);
   if (Object.keys(zulipSettings).length) await setZulipSettings(page, zulipSettings);
   for (const mode of modes) {
+    const modeThemes = themes.filter((t) => THEME_MODES[t] === brightness(mode));
+    if (!modeThemes.length) continue;
     await setColorScheme(page, mode);
     for (const screen of pick(allScreens(), width)) {
       const tag = `${width}/${mode}/${screen.id}`;
@@ -83,12 +92,12 @@ for (const width of widths) {
         await screen.open(page);
         const stock = await page.evaluate(capture);
         if (shots) await page.screenshot({ path: path.join(out, `${width}-${mode}-${screen.id}--stock.png`) });
-        for (const theme of themes) {
+        for (const theme of modeThemes) {
           await setSite(env, { ...site, theme });
           await waitForTheme(page, theme);
           const themed = await page.evaluate(capture);
           if (shots) await page.screenshot({ path: path.join(out, `${width}-${mode}-${screen.id}--${theme}.png`) });
-          const result = compare(stock, themed, { geometry, skeletonIgnore });
+          const result = compare(stock, themed, { geometry: geometry && screen.geometry !== false, skeletonIgnore });
           const all = [...result.issues, ...result.warnings];
           const ids = all.flatMap((i) => i.examples.map((e) => e.id)).filter((id) => id !== undefined);
           const where = ids.length ? await page.evaluate(pathsFor, ids) : {};
