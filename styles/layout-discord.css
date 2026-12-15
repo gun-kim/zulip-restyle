@@ -80,6 +80,12 @@ html:has(body.hide-left-sidebar) zr-discord-shell {
     display: none;
 }
 
+/* With the sidebar folded away, Zulip's bar keeps only its toggle (which
+   opens the sidebar again), not the organization logo. */
+html[data-zr-layout="discord"] body.hide-left-sidebar .header-main .column-left .brand {
+    display: none;
+}
+
 /* ---------- Left sidebar ---------- */
 
 html[data-zr-layout="discord"] :is(.top_left_row, .bottom_left_row) {

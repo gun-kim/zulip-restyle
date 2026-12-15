@@ -106,10 +106,21 @@ html:has(body.hide-left-sidebar) zr-notion-sidebar {
     display: none;
 }
 
+/* With the sidebar folded away Zulip's bar shows its toggle and the
+   organization logo; the logo goes (the breadcrumb names the workspace),
+   the toggle stays, since it opens the sidebar again. */
+html[data-zr-layout="notion"] body.hide-left-sidebar .header-main .column-left .brand {
+    display: none;
+}
+
 /* ---------- Message feed: a document ---------- */
 
 html[data-zr-layout="notion"]:root {
     --color-background-navbar: var(--color-background-stream-message-content);
+    /* The top bar runs into the page header without a rule, as in Notion;
+       the breadcrumb would cover Zulip's rule anyway, leaving only bits of
+       it beside the toggle and at the right end. */
+    --color-navbar-bottom-border: transparent;
     --color-message-list-border: transparent;
     --color-message-header-contents-border: transparent;
     --color-private-message-header-border: transparent;
