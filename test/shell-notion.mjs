@@ -178,20 +178,38 @@ await check("unread counts update live when a message arrives", async () => {
   );
 });
 
-await check("the page header lines up with the middle column, the breadcrumb clears the search box", async () => {
+// Where Zulip's own search box and top-bar buttons are, against the shell.
+const zulipBar = () =>
+  page.evaluate(() => {
+    const box = (s) => {
+      const r = document.querySelector(s)?.getBoundingClientRect();
+      return r && { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    };
+    return {
+      side: box("zr-notion-sidebar"),
+      search: box("#searchbox_form"),
+      buttons: box(".header-main .column-right"),
+      buttonsVisibility: getComputedStyle(document.querySelector(".header-main .column-right")).visibility,
+      bar: box("#header-container .header"),
+    };
+  });
+
+await check("the page header lines up with the middle column; the top bar is the breadcrumb's", async () => {
   const geo = await page.evaluate(() => {
-    const host = document.querySelector("zr-notion-page");
-    const root = host.shadowRoot;
+    const root = document.querySelector("zr-notion-page").shadowRoot;
     const middle = document.querySelector(".app-main .column-middle").getBoundingClientRect();
     const head = root.querySelector(".page-head").getBoundingClientRect();
     const crumbs = root.querySelector(".crumbs").getBoundingClientRect();
-    const search = document.querySelector("#searchbox_form").getBoundingClientRect();
-    const firstFeed = document.querySelector("#message_feed_container, #inbox-main, .recipient_row")?.getBoundingClientRect();
-    const offset = parseFloat(getComputedStyle(document.querySelector(".app-main .column-left .left-sidebar") || document.body).paddingTop);
-    return { mid: [middle.left, middle.width], head: [head.left, head.width, head.bottom], crumbsRight: crumbs.right, searchLeft: search.left };
+    return { mid: [middle.left, middle.width, middle.right], head: [head.left, head.width], crumbsRight: crumbs.right };
   });
   assert.ok(Math.abs(geo.head[0] - geo.mid[0]) <= 1 && Math.abs(geo.head[1] - geo.mid[1]) <= 1, JSON.stringify(geo));
-  assert.ok(geo.crumbsRight <= geo.searchLeft, JSON.stringify(geo));
+  assert.ok(geo.crumbsRight <= geo.mid[2] + 1, JSON.stringify(geo));
+  // Zulip's search box and buttons wait under the shell's bottom bar.
+  const z = await zulipBar();
+  for (const key of ["search", "buttons"]) {
+    assert.ok(z[key].left >= z.side.left - 1 && z[key].right <= z.side.right + 1 && z[key].top > z.bar.bottom + 100, `${key}: ${JSON.stringify(z)}`);
+  }
+  assert.equal(z.buttonsVisibility, "hidden");
 });
 
 await check("the search row opens Zulip's search, and the page header steps out of its way", async () => {
@@ -204,19 +222,34 @@ await check("the search row opens Zulip's search, and the page header steps out 
   await page.keyboard.press("Escape");
 });
 
-await check("the settings row opens Zulip's settings", async () => {
-  await clickRow("설정");
+await check("the bottom bar's buttons open Zulip's own menus next to it", async () => {
+  const sideRight = (await zulipBar()).side.right;
+  const openMenu = async (action) => {
+    await side(`root.querySelector('[data-action="${action}"]').click();`);
+    const menu = page.locator("[data-tippy-root]").last();
+    await menu.waitFor({ state: "visible" });
+    const box = await menu.boundingBox();
+    const height = await page.evaluate(() => innerHeight);
+    assert.ok(box.x < sideRight + 50 && box.y + box.height > height / 2, `${action} menu at ${JSON.stringify(box)}`);
+  };
+  await openMenu("gear");
+  await page.keyboard.press("Escape");
+  await openMenu("help");
+  await page.keyboard.press("Escape");
+  // The personal menu leads to settings, as the old settings row did.
+  await openMenu("personal");
+  await page.locator("[data-tippy-root] .open-profile-settings").click();
   await page.waitForSelector("#settings_page", { state: "visible" });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
 });
 
-await check("the user list starts hidden through Zulip's class, and Zulip's button opens it", async () => {
+await check("the user list starts hidden through Zulip's class, and the bottom bar's button opens it", async () => {
   assert.ok(await page.evaluate(() => document.body.classList.contains("hide-right-sidebar")), "not hidden at start");
-  await page.click("#userlist-toggle-button");
+  await side(`root.querySelector('[data-action="userlist"]').click();`);
   await page.waitForFunction(() => !document.body.classList.contains("hide-right-sidebar"));
   assert.ok((await page.locator("#right-sidebar").boundingBox()).width > 100, "list not shown after the button");
-  await page.click("#userlist-toggle-button");
+  await side(`root.querySelector('[data-action="userlist"]').click();`);
   await page.waitForFunction(() => document.body.classList.contains("hide-right-sidebar"));
 });
 
@@ -225,9 +258,14 @@ await check("Zulip's full-window screens (settings, channels, drafts, profile) a
 });
 
 await check("collapsing the left sidebar: sidebar steps aside, the page header follows the column", async () => {
-  await page.evaluate(() => document.querySelector(".left-sidebar-toggle-button").click());
+  // The shell's "«" folds it, through Zulip's own toggle.
+  await side(`root.querySelector('[data-action="collapse"]').click();`);
   await page.waitForFunction(() => document.body.classList.contains("hide-left-sidebar"));
   await page.waitForTimeout(400);
+  // Zulip's search box and buttons are back in its top bar.
+  const z = await zulipBar();
+  assert.ok(z.search.top < z.bar.bottom && z.buttons.top < z.bar.bottom, JSON.stringify(z));
+  assert.equal(z.buttonsVisibility, "visible");
   const r = await page.evaluate(() => ({
     side: getComputedStyle(document.querySelector("zr-notion-sidebar")).display,
     head: document.querySelector("zr-notion-page").shadowRoot.querySelector(".page-head").getBoundingClientRect().left,
@@ -239,6 +277,9 @@ await check("collapsing the left sidebar: sidebar steps aside, the page header f
   // could not be reopened: use a real click.
   await page.click(".left-sidebar-toggle-button");
   await page.waitForFunction(() => !document.body.classList.contains("hide-left-sidebar"));
+  await page.waitForTimeout(300);
+  const z2 = await zulipBar();
+  assert.ok(z2.buttons.top > z2.bar.bottom + 100, `buttons not back under the bottom bar: ${JSON.stringify(z2)}`);
 });
 
 await check("narrow window: both step aside for Zulip's own sidebar and header", async () => {

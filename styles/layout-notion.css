@@ -35,6 +35,39 @@
     html[data-zr-layout="notion"] #message_view_header {
         visibility: hidden;
     }
+
+    /* The shell's bottom bar stands for Zulip's search box and top-bar
+       buttons (help, gear menu, personal menu, user list). While the
+       sidebar is open those move under it: laid out there, covered by
+       the shell (Zulip's bar sits at z-index 102, below it), so the menus
+       the shell opens through them appear next to the bar. The buttons
+       are also hidden, so the keyboard skips them. Opened, the search box
+       goes back to the top bar, drawn as a quick-find panel (below). With
+       the sidebar folded away, both are in the top bar as usual. */
+    /* The buttons line up with the top of the bottom bar, so the menus
+       (taller than the bar) open above it. */
+    html[data-zr-layout="notion"] body:not(.hide-left-sidebar) .header-main .column-right {
+        position: fixed;
+        top: auto;
+        right: auto;
+        bottom: 0;
+        left: 0;
+        width: calc(var(--left-sidebar-width) + var(--left-sidebar-padding-left));
+        max-width: none;
+        height: 80px;
+        align-items: flex-start;
+        overflow: hidden;
+        visibility: hidden;
+    }
+
+    html[data-zr-layout="notion"] body:not(.hide-left-sidebar) #searchbox:not(:has(#searchbox_form.expanded)) {
+        position: fixed;
+        bottom: 46px;
+        left: 6px;
+        width: calc(var(--left-sidebar-width) + var(--left-sidebar-padding-left) - 12px);
+        height: 28px;
+        overflow: hidden;
+    }
 }
 
 zr-notion-sidebar {

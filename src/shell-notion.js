@@ -1,9 +1,11 @@
 // Notion layout: navigation and page header the extension draws itself.
 //
-//   <zr-notion-sidebar>  workspace, search and views, then each channel
-//                        folder as a section of pages: channels are pages,
-//                        their topics are sub-pages (toggle with the caret),
-//                        then private messages and settings.
+//   <zr-notion-sidebar>  workspace (with "«" to fold the sidebar away) and
+//                        views, then each channel folder as a section of
+//                        pages: channels are pages, their topics are
+//                        sub-pages (toggle with the caret), then private
+//                        messages. Pinned at the bottom: search, and the
+//                        account bar with Zulip's top-bar buttons.
 //   <zr-notion-page>     over the middle column: a breadcrumb in the top
 //                        bar (workspace / folder / channel / topic) and,
 //                        under it, the page icon, title and description.
@@ -17,6 +19,17 @@
 // topics that Zulip's short list leaves out, when "더보기" is pressed.
 
 const ZR_FIRST_TOPICS = 8; // topics shown for a channel expanded by hand
+
+// The shell's buttons that stand for Zulip's own top-bar buttons. With the
+// sidebar open those sit, hidden, under the shell's bottom bar
+// (styles/layout-notion.css), so the menus they open appear next to it.
+const ZR_NOTION_BUTTONS = {
+  collapse: ".header-main .column-left .left-sidebar-toggle-button",
+  personal: "#personal-menu .header-button",
+  help: "#help-menu .header-button",
+  gear: "#settings-dropdown",
+  userlist: "#userlist-toggle-button",
+};
 
 const zrNotionShell = {
   active: false,
@@ -86,7 +99,9 @@ const zrNotionShell = {
     this.sidebarHost = document.createElement("zr-notion-sidebar");
     const sideRoot = zrShadow(this.sidebarHost, "styles/shell-notion.css");
     this.sidebar = zrEl("nav", { class: "sidebar", "aria-label": "Pages" });
-    sideRoot.append(this.sidebar);
+    // Pinned under the page tree: search, then the account bar.
+    this.bottom = zrEl("div", { class: "bottom" });
+    sideRoot.append(this.sidebar, this.bottom);
     sideRoot.addEventListener("click", (e) => this.onClick(e));
 
     this.pageHost = document.createElement("zr-notion-page");
@@ -136,6 +151,7 @@ const zrNotionShell = {
   render() {
     const data = zrReadSidebar(this.me?.id);
     zrReplaceKeepingFocus(this.sidebar, this.renderSidebar(data));
+    zrReplaceKeepingFocus(this.bottom, this.renderBottom(data));
     this.placePage();
     this.renderPage(data);
   },
@@ -155,13 +171,12 @@ const zrNotionShell = {
           ? zrEl("img", { class: "ws-icon", src: this.realm.icon, alt: "" })
           : zrEl("span", { class: "ws-icon", style: `--hue: ${zrHueOf(realm)}` }, zrInitials(realm).slice(0, 1)),
         zrEl("span", { class: "ws-name" }, realm),
+        // Notion's "«": shows on hover, folds the sidebar away.
+        zrEl("button", { class: "ws-collapse", "data-action": "collapse", title: "사이드바 접기", "aria-label": "사이드바 접기" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-n-collapse)" })),
       ),
     );
 
     const quick = zrEl("div", { class: "group" });
-    quick.append(
-      zrEl("button", { class: "row", "data-action": "search" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-search)" }), zrEl("span", { class: "label" }, "검색")),
-    );
     for (const v of data.views) {
       quick.append(zrRow({ href: v.href, active: v.active, unread: v.unread }, zrEl("span", { class: "icon", style: `--icon: var(--zr-s-${v.icon || "chat"})` }), v.name));
     }
@@ -197,15 +212,32 @@ const zrNotionShell = {
       }
       out.push(dms);
     }
+    return out;
+  },
 
-    out.push(
+  // The bar pinned at the bottom: Zulip's search, then the account row
+  // with Zulip's top-bar buttons (help, gear menu, user list). Each opens
+  // Zulip's own; see ZR_NOTION_BUTTONS and styles/layout-notion.css.
+  renderBottom(data) {
+    const me = this.me;
+    const button = (action, label, icon) =>
+      zrEl("button", { class: "bar-button", "data-action": action, title: label, "aria-label": label }, zrEl("span", { class: "icon", style: `--icon: var(--zr-s-${icon})` }));
+    return [
+      zrEl("button", { class: "row search-row", "data-action": "search" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-search)" }), zrEl("span", { class: "label" }, "검색")),
       zrEl(
         "div",
-        { class: "group footer" },
-        zrEl("a", { class: "row", href: "#settings/profile", "data-href": "#settings/profile" }, zrEl("span", { class: "icon", style: "--icon: var(--zr-s-gear)" }), zrEl("span", { class: "label" }, "설정")),
+        { class: "account" },
+        zrEl(
+          "button",
+          { class: "me", "data-action": "personal", title: "개인 메뉴", "aria-label": "개인 메뉴" },
+          zrEl("span", { class: "me-avatar" }, me ? zrEl("img", { src: `/avatar/${me.id}`, alt: "" }) : null, zrEl("span", { class: `presence ${data.myPresence}` })),
+          zrEl("span", { class: "me-name" }, me?.name || ""),
+        ),
+        button("help", "도움말", "help-bigger"),
+        button("gear", "설정 메뉴", "gear"),
+        button("userlist", "사용자 목록", "user-list"),
       ),
-    );
-    return out;
+    ];
   },
 
   // Sub-pages. The open channel starts with Zulip's own short topic list
@@ -299,18 +331,21 @@ const zrNotionShell = {
     const style = this.pageHost.style;
     style.setProperty("--page-left", `${middle.left}px`);
     style.setProperty("--page-width", `${middle.width}px`);
-    // The breadcrumb starts where Zulip's bar starts its middle part, so it
-    // never covers the bar's own buttons on the left (the sidebar toggle,
-    // which reopens a collapsed sidebar), and ends before the search box.
-    const nav = document.querySelector("#navbar-middle")?.getBoundingClientRect();
-    const crumbStart = Math.max(middle.left, nav?.left ?? middle.left);
-    const crumbEnd = search && search.width ? search.left - 8 : middle.right;
-    style.setProperty("--crumbs-offset", `${crumbStart - middle.left}px`);
-    style.setProperty("--crumbs-width", `${Math.max(0, crumbEnd - crumbStart)}px`);
     // Zulip sizes its bar in em at its own font size; measure it instead
     // of resolving that em against the shell's.
-    const bar = document.querySelector("#header-container .header")?.getBoundingClientRect().height;
-    if (bar) style.setProperty("--bar-height", `${bar}px`);
+    const bar = document.querySelector("#header-container .header")?.getBoundingClientRect();
+    if (bar?.height) style.setProperty("--bar-height", `${bar.height}px`);
+    // The breadcrumb starts where Zulip's bar starts its middle part, so it
+    // never covers the bar's own buttons on the left (the sidebar toggle,
+    // which reopens a collapsed sidebar), and ends before the search box
+    // when that is in the bar (with the sidebar open it sits under the
+    // shell's bottom bar instead).
+    const nav = document.querySelector("#navbar-middle")?.getBoundingClientRect();
+    const crumbStart = Math.max(middle.left, nav?.left ?? middle.left);
+    const inBar = search && search.width && bar && search.top < bar.bottom;
+    const crumbEnd = inBar ? search.left - 8 : middle.right;
+    style.setProperty("--crumbs-offset", `${crumbStart - middle.left}px`);
+    style.setProperty("--crumbs-width", `${Math.max(0, crumbEnd - crumbStart)}px`);
   },
 
   renderPage(data) {
@@ -392,6 +427,12 @@ const zrNotionShell = {
       // Zulip's own search, as clicking its search box would.
       document.querySelector("#searchbox-input-container, #search_query")?.click();
       document.querySelector("#search_query")?.focus();
+      return;
+    }
+    if (ZR_NOTION_BUTTONS[target.dataset.action]) {
+      // Zulip's own button, which opens its menu (or folds the sidebar,
+      // or shows the user list) just as a click on it in the top bar would.
+      document.querySelector(ZR_NOTION_BUTTONS[target.dataset.action])?.click();
       return;
     }
     const href = target.dataset.href;
