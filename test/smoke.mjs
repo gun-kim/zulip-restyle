@@ -79,10 +79,13 @@ await check("bundled Pretendard loads from the extension", async () => {
 });
 
 await check("Zulip DOM is untouched (no extension elements)", async () => {
-  const extra = await page.evaluate(
-    () => document.querySelectorAll("[class*='zr-'], [id^='zr-']").length,
-  );
-  assert.equal(extra, 0);
+  // Only our own <style> in <head> (channel colors for the theme's mode).
+  await page.waitForSelector("#zr-dynamic", { state: "attached" });
+  const extra = await page.evaluate(() => [
+    document.body.querySelectorAll("[class*='zr-'], [id^='zr-']").length,
+    [...document.head.querySelectorAll("[class*='zr-'], [id^='zr-']")].map((n) => `${n.tagName.toLowerCase()}#${n.id}`),
+  ]);
+  assert.deepEqual(extra, [0, ["style#zr-dynamic"]]);
 });
 
 await check("discord layout generates DM avatar rules without touching Zulip's DOM", async () => {
@@ -92,7 +95,7 @@ await check("discord layout generates DM avatar rules without touching Zulip's D
   const extra = await page.evaluate(() => document.body.querySelectorAll("[class*='zr-'], [id^='zr-']").length);
   assert.equal(extra, 0);
   await setSite(env, { ...site, layout: "zulip" });
-  await page.waitForFunction(() => !document.getElementById("zr-dynamic"));
+  await page.waitForFunction(() => !/\/avatar\//.test(document.getElementById("zr-dynamic")?.textContent || "/avatar/"));
 });
 
 await check("removing the site turns it off", async () => {

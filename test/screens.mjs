@@ -125,7 +125,9 @@ export function screens() {
       },
     },
     { id: "settings-profile", open: (p) => go(p, "#settings/profile", "#settings_page") },
-    { id: "settings-preferences", open: (p) => go(p, "#settings/preferences", "#settings_page") },
+    // The extension hides Zulip's theme and font size settings here
+    // (styles/settings.css), so the rows below them move up on purpose.
+    { id: "settings-preferences", geometry: false, open: (p) => go(p, "#settings/preferences", "#settings_page") },
     { id: "org-settings", open: (p) => go(p, "#organization/organization-profile", "#settings_page") },
     { id: "channel-settings", open: (p) => go(p, "#channels/subscribed", "#add_new_subscription") },
     {

@@ -1,7 +1,8 @@
 {
   "calm": {
     "name": "차분한 뉴트럴",
-    "description": "푸른빛이 도는 회색과 남색 포인트. 순정 Zulip과 가장 가깝습니다.",
+    "mode": "light",
+    "description": "푸른빛이 도는 회색과 남색 포인트의 라이트 테마. 순정 Zulip과 가장 가깝습니다.",
     "neutral": {
       "hue": 250,
       "chroma": {
@@ -16,7 +17,8 @@
   },
   "paper": {
     "name": "종이",
-    "description": "미색 바탕과 따뜻한 회색, 차분한 파랑 포인트. 문서 도구 같은 느낌입니다.",
+    "mode": "light",
+    "description": "미색 바탕과 따뜻한 회색, 차분한 파랑 포인트의 라이트 테마. 문서 도구 같은 느낌입니다.",
     "neutral": {
       "hue": 80,
       "chroma": {
@@ -32,7 +34,8 @@
   },
   "forest": {
     "name": "숲",
-    "description": "초록빛 회색과 녹색 포인트. 오래 읽어도 눈이 편한 색입니다.",
+    "mode": "light",
+    "description": "초록빛 회색과 녹색 포인트의 라이트 테마. 오래 읽어도 눈이 편한 색입니다.",
     "neutral": {
       "hue": 165,
       "chroma": {
@@ -48,7 +51,8 @@
   },
   "midnight": {
     "name": "한밤",
-    "description": "다크 모드에서 깊은 남색 바탕과 하늘색 포인트. 라이트 모드에서는 차가운 회색입니다.",
+    "mode": "dark",
+    "description": "깊은 남색 바탕과 하늘색 포인트의 다크 테마.",
     "neutral": {
       "hue": 262,
       "chroma": {
@@ -63,7 +67,8 @@
   },
   "mono": {
     "name": "모노",
-    "description": "색조 없는 순수 회색과 차분한 회청색 포인트. 라이트와 다크 모두 가장 중립적입니다.",
+    "mode": "light",
+    "description": "색조 없는 순수 회색과 차분한 회청색 포인트의 라이트 테마. 가장 중립적입니다.",
     "neutral": {
       "hue": 0,
       "chroma": {
@@ -78,7 +83,8 @@
   },
   "dimmed": {
     "name": "딤드",
-    "description": "다크 모드에서 너무 까맣지 않은 부드러운 청회색 다크. 라이트 모드는 옅은 청회색입니다.",
+    "mode": "dark",
+    "description": "너무 까맣지 않은 부드러운 청회색 다크 테마.",
     "neutral": {
       "hue": 255,
       "chroma": {
@@ -94,7 +100,8 @@
   },
   "black": {
     "name": "블랙",
-    "description": "다크 모드에서 더 깊은 검정(OLED 화면에 어울림). 라이트 모드는 거의 순수한 회색입니다.",
+    "mode": "dark",
+    "description": "더 깊은 검정의 다크 테마. OLED 화면에 어울립니다.",
     "neutral": {
       "hue": 265,
       "chroma": {

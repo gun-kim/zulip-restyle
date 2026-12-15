@@ -1,0 +1,15 @@
+/* Zulip settings the extension takes over while it is on.
+
+   Theme: every color theme has its own brightness (src/scheme.js), so
+   Zulip's light/dark/automatic choice would do nothing. Font size stays
+   as it is while the extension is on. Both are hidden in personal
+   settings (Preferences) and in the personal menu; line spacing and the
+   organization's default settings stay. The saved values are untouched,
+   and the controls come back when the extension is turned off. */
+
+html[data-zr-theme] #user-preferences .input-group:has(> #user_color_scheme),
+html[data-zr-theme] #user-preferences .font-size-setting,
+html[data-zr-theme] .popover-menu-list-item:has(> .popover-menu-tab-group input[name="theme-select"]),
+html[data-zr-theme] .popover-menu-list-item .info-density-controls .button-group[data-property="web_font_size_px"] {
+    display: none !important;
+}
