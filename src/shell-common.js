@@ -133,14 +133,29 @@ function zrReadSidebar(myId) {
         muted: li.classList.contains("out_of_home_view"),
         // In a topic view Zulip marks the topic row, not the channel row.
         active: li.classList.contains("active-filter") || Boolean(li.querySelector(".topic-list-item.active-sub-filter")),
-        topics: [...li.querySelectorAll("li.topic-list-item")]
-          .map((t) => ({
-            name: text(t.querySelector(".sidebar-topic-name-inner")),
-            href: href(t.querySelector("a.topic-box")),
-            unread: count(t.querySelector(".unread_count")),
-            active: t.classList.contains("active-sub-filter"),
-          }))
-          .filter((t) => t.name && t.href), // skip Zulip's "more topics" rows
+        topics: [...li.querySelectorAll("li.topic-list-item:not(.show-more-topics)")]
+          .map((t) => {
+            const name = text(t.querySelector(".sidebar-topic-name-inner"));
+            return {
+              name,
+              // The topic's real name (Zulip shows "" as "general chat"),
+              // to match it with topics from the API.
+              key: (t.dataset.topicName ?? name).toLowerCase(),
+              resolved: Boolean(text(t.querySelector(".sidebar-topic-check"))),
+              href: href(t.querySelector("a.topic-box")),
+              unread: count(t.querySelector(".unread_count")),
+              active: t.classList.contains("active-sub-filter"),
+            };
+          })
+          .filter((t) => t.name && t.href),
+        // Zulip lists only a channel's recent topics, those with unread
+        // messages and the open one, then a "Show all topics" row that
+        // counts the unread messages in the topics it left out.
+        more: (() => {
+          const row = li.querySelector("li.topic-list-item.show-more-topics");
+          if (!row) return null;
+          return { unread: count(row.querySelector(".unread_count")), mention: Boolean(text(row.querySelector(".unread_mention_info"))) };
+        })(),
       });
     }
     if (!channels.length) continue;

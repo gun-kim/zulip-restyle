@@ -223,6 +223,15 @@ button {
     color: var(--text);
 }
 
+/* "더보기" and "접기" under the sub-pages: quieter than a page. */
+.row.more {
+    font-size: 0.92em;
+}
+
+.row.more .icon.less {
+    rotate: 180deg;
+}
+
 .sub-empty {
     padding: 4px 8px 4px 50px;
     color: var(--text-muted);
